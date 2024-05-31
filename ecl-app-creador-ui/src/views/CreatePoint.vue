@@ -1,9 +1,10 @@
 <template>
-    <div class="bg-gray-100">
+    <div class="bg-gray-100 pb-6">
         <Navbar />
 
         <div class="container mx-auto border rounded-lg w-3/4 px-6 py-8 bg-white mt-3">
             <h2 class="text-2xl font-bold mb-4 ">Crear Nuevo Punto de Acopio</h2>
+            <hr class="border-l-2 border-gray-300  w-full pb-4">
 
             <div class="flex">
                 <form @submit.prevent="handleSubmit" class="w-1/2 pr-4">
@@ -28,13 +29,16 @@
 
                     <div class="mb-4">
                         <label for="resources" class="block text-gray-700 mb-2">Recursos necesarios:</label>
+                        <hr class="border-l-2 border-gray-300 w-1/2 pb-4">
                         <div>
-                            <input type="checkbox" id="reciclaje" value="reciclaje" v-model="form.resources">
-                            <label for="reciclaje" class="ml-2">Ropa</label><br>
-                            <input type="checkbox" id="compostaje" value="compostaje" v-model="form.resources">
-                            <label for="compostaje" class="ml-2">Comida</label><br>
-                            <input type="checkbox" id="educacion" value="educacion" v-model="form.resources">
-                            <label for="educacion" class="ml-2">Alimento para mascota</label><br>
+                            <input type="checkbox" id="ropa" value="ropa" v-model="form.resources">
+                            <label for="ropa" class="ml-2">Ropa</label><br>
+                            <input type="checkbox" id="comida" value="comida" v-model="form.resources">
+                            <label for="comida" class="ml-2">Comida</label><br>
+                            <input type="checkbox" id="alimento" value="alimento" v-model="form.resources">
+                            <label for="alimento" class="ml-2">Alimento para mascota</label><br>
+                            <input type="checkbox" id="herramientas" value="herramientas" v-model="form.resources">
+                            <label for="herramientas" class="ml-2">Herramientas</label><br>
                         </div>
                     </div>
 

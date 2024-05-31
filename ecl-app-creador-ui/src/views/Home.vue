@@ -41,7 +41,10 @@ export default {
                 { latlng: [-38.73965, -72.56] },
                 { latlng: [-38.73965, -72.57] },
                 { latlng: [-38.73965, -72.] },
-                { latlng: [-38.73965, -72.59842] }
+                { latlng: [-38.73965, -72.59842] },
+                { latlng: [-38.73965, -72.] },
+                { latlng: [-38.73965, -72.592] },
+
             ],
             editingIndex: -1,
             maps: [] // Arreglo para almacenar las instancias de mapa Leaflet
