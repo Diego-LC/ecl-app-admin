@@ -7,9 +7,12 @@
             <router-link to="/home"
                 class="flex items-center transition-all duration-300 ease-in-out transform hover:scale-105">
                 <div class="text-white text-4xl font-semibold px-24">
-                    Logo
+                    ECL
+                    <p class="px-0  text-sm">Emergencias Chile</p>
                 </div>
+
             </router-link>
+
 
             <!-- Contenedor para buscador y usuario -->
             <div class="flex items-center">
