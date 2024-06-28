@@ -1,47 +1,85 @@
 <template>
-  <div class="flex justify-center items-center h-screen bg-white">
-    <div class="p-8 rounded-lg shadow-md text-center w-96">
-      <h2 class="mb-6 text-2xl">Login</h2>
-      <form @submit.prevent="login">
-        <div class="mb-6 text-left">
-          <label for="username" class="block mb-2 font-bold">Usuario:</label>
-          <input type="text" id="username" v-model="username" required
-            class="w-full px-3 py-2 border border-gray-300 rounded-md text-lg">
-        </div>
-        <div class="mb-6 text-left">
-          <label for="password" class="block mb-2 font-bold">Contraseña:</label>
-          <input type="password" id="password" v-model="password" required
-            class="w-full px-3 py-2 border border-gray-300 rounded-md text-lg">
-        </div>
-        <router-link to="/home" class="block w-full">
-          <button type="submit" class="w-full px-3 py-2 bg-blue-500 text-white rounded-md text-lg">Iniciar sesión</button>
-        </router-link>
+  <div class="flex min-h-screen">
+    <!-- Left side with chromed background -->
+    <div class="hidden w-1/2 bg-gradient-to-r from-blue-300  to-blue-600 lg:flex items-center justify-center">
+      <div class="text-center">
+        <h1 class="text-white text-3xl md:text-4xl font-bold mb-4">Bienvenid@!</h1>
+        <p class="text-white text-base md:text-lg">Emergencias Chile.</p>
+      </div>
+    </div>
 
-      </form>
-      <p class="mt-4">
-        <router-link to="/register" class="text-blue-500">¿No tienes una cuenta? Regístrate</router-link>
-      </p>
-      <p>
-        <router-link to="/password-recovery" class="text-blue-500">¿Olvidaste tu contraseña?</router-link>
-      </p>
+    <!-- Right side with login form -->
+    <div class="flex items-center justify-center w-full lg:w-1/2 bg-gray-100 p-8">
+      <div class="w-full max-w-md space-y-8">
+        <div>
+          <h2 class="text-2xl font-extrabold text-center text-gray-900">Iniciar Sesión</h2>
+          <p class="mt-2 text-sm text-center text-gray-600">Bienvenido de nuevo, por favor ingresa tus credenciales.</p>
+        </div>
+        <form @submit.prevent="login" class="space-y-6">
+          <div>
+            <label for="email" class="block text-sm font-medium text-gray-700">Correo Electrónico</label>
+            <input v-model="email" id="email" name="email" type="email" autocomplete="email" required
+              class="block w-full px-3 py-2 mt-1 text-gray-900 placeholder-gray-500 border rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" />
+          </div>
+          <div>
+            <label for="password" class="block text-sm font-medium text-gray-700">Contraseña</label>
+            <input v-model="password" id="password" name="password" type="password" autocomplete="current-password"
+              required
+              class="block w-full px-3 py-2 mt-1 text-gray-900 placeholder-gray-500 border rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" />
+          </div>
+          <div>
+            <button type="submit" class="btn-primary w-full">
+              Iniciar Sesión
+            </button>
+          </div>
+        </form>
+        <div class="text-sm text-center">
+          <router-link to="/password-recovery" class="font-medium text-indigo-600 hover:text-indigo-500">¿Olvidaste tu
+            contraseña?</router-link>
+        </div>
+        <div class="text-sm text-center">
+          <router-link to="/register" class="font-medium text-indigo-600 hover:text-indigo-500">¿No tienes una cuenta?
+            Regístrate</router-link>
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 <script>
+import axios from 'axios';
+
 export default {
   data() {
     return {
-      username: '',
+      email: '',
       password: ''
     };
   },
   methods: {
-    login() {
-      console.log('Usuario:', this.username);
-      console.log('Contraseña:', this.password);
-
+    async login() {
+      try {
+        const response = await axios.post('http://localhost:3000/api/auth/login', {
+          email: this.email,
+          password: this.password
+        });
+        if (response.data.token) {
+          localStorage.setItem('user', JSON.stringify(response.data));
+          this.$router.push('/home');
+        } else {
+          alert('Error: ' + response.data.message);
+        }
+      } catch (error) {
+        console.error(error);
+        alert('Error de inicio de sesión');
+      }
     }
   }
-}
+};
 </script>
+
+<style scoped>
+.no-scroll {
+  overflow: hidden;
+}
+</style>
