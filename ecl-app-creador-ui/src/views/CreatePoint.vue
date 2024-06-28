@@ -22,9 +22,7 @@
 
                     <div class="mb-4">
                         <p class="block text-gray-700 text-lg mb-2">Ubicación:</p>
-                        <p class="border rounded-lm p-2">Latitud: {{ form.latlng[0] }}, Longitud: {{
-                            form.latlng[1] }}
-                        </p>
+                        <p class="border rounded-lm p-2">Latitud: {{ form.latlng[0] }}, Longitud: {{ form.latlng[1] }}</p>
                     </div>
 
                     <div class="mb-4">
@@ -42,8 +40,7 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="btn-primary">Guardar
-                        Punto de Acopio</button>
+                    <button type="submit" class="btn-primary">Guardar Punto de Acopio</button>
                 </form>
 
                 <div class="w-1/2">
@@ -55,6 +52,7 @@
 </template>
 
 <script>
+import axios from 'axios';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import Navbar from '../components/navbar/Navbar.vue';
@@ -92,11 +90,27 @@ export default {
         updateLatLng() {
             this.form.latlng = [this.marker.getLatLng().lat, this.marker.getLatLng().lng];
         },
-        handleSubmit() {
-            // Aquí puedes manejar el envío del formulario, como guardar los datos en un backend
-            console.log('Nuevo Punto de Acopio:', this.form);
-            // alert('Punto de acopio guardado exitosamente!');
-            // Resetea el formulario
+        async handleSubmit() {
+            try {
+                const response = await axios.post('http://localhost:3000/api/maps/', {
+                    name: this.form.name,
+                    description: this.form.description,
+                    coordinates: this.form.latlng, // Enviar las coordenadas al backend
+                    resources: this.form.resources
+                });
+                console.log('Respuesta del servidor:', response.data);
+
+                // Manejar la respuesta del servidor según sea necesario
+                alert('Punto de acopio guardado exitosamente!');
+
+                // Resetea el formulario después de guardar
+                this.resetForm();
+            } catch (error) {
+                console.error('Error al guardar el punto de acopio:', error);
+                // Manejar el error (mostrar mensaje al usuario, etc.)
+            }
+        },
+        resetForm() {
             this.form.name = '';
             this.form.description = '';
             this.form.latlng = [-38.73965, -72.59842];
