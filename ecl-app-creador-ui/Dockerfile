@@ -27,7 +27,7 @@ COPY default.conf /etc/nginx/conf.d/default.conf
 COPY --from=build-stage /app/dist /usr/share/nginx/html
 
 # Exponer el puerto 4200
-EXPOSE 4200
+EXPOSE 4201
 
 # Comando para ejecutar nginx
 CMD ["nginx", "-g", "daemon off;"]
