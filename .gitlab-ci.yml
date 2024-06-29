@@ -31,13 +31,13 @@ deploy:
   - chmod 644 ~/.ssh/known_hosts
 
   script:
-  - scp $CI_PROJECT_DIR/docker-compose.yml $SERVER_USER_DEV@$SERVER_IP_DEV:~/ecl-app-admin/
+  - scp $CI_PROJECT_DIR/docker-compose.yml $SERVER_USER_DEV@$SERVER_IP_DEV:~/ecl-app-creador/
   - ssh $SERVER_USER_DEV@$SERVER_IP_DEV "docker login -u \"$CI_REGISTRY_USER\" -p \"$CI_REGISTRY_PASSWORD\" $CI_REGISTRY"
-  - ssh $SERVER_USER_DEV@$SERVER_IP_DEV "docker-compose --file ~/ecl-app-admin/docker-compose.yml down -v"
+  - ssh $SERVER_USER_DEV@$SERVER_IP_DEV "docker-compose --file ~/ecl-app-creador/docker-compose.yml down -v"
   - ssh $SERVER_USER_DEV@$SERVER_IP_DEV "docker system prune -f"
   - ssh $SERVER_USER_DEV@$SERVER_IP_DEV "docker images -q | grep -v $(docker images -q postgres) | xargs -r docker rmi -f"
   - ssh $SERVER_USER_DEV@$SERVER_IP_DEV "docker pull \"$FRONTEND_IMAGE\""
-  - ssh $SERVER_USER_DEV@$SERVER_IP_DEV "docker-compose --file ~/ecl-app-admin/docker-compose.yml up -d"
+  - ssh $SERVER_USER_DEV@$SERVER_IP_DEV "docker-compose --file ~/ecl-app-creador/docker-compose.yml up -d"
   - ssh $SERVER_USER_DEV@$SERVER_IP_DEV "rm -rf ~/ecl-app-creador/docker-compose.yml"
 
   only:
