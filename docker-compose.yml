@@ -1,0 +1,8 @@
+version: '3.8'
+
+services:
+  app:
+    image: registry.gitlab.com/dci-project/arqsoft-dci/proyectos/1s2024/emergenciaschile/ecl-app-creador:latest
+    ports:
+      - "4201:4201"
+ 
