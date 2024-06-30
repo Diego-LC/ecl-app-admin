@@ -15,6 +15,8 @@
 </template>
 
 <script>
+import axios from 'axios';
+
 export default {
   data() {
     return {
@@ -22,10 +24,17 @@ export default {
     };
   },
   methods: {
-    recoverPassword() {
-      // Aquí puedes agregar la lógica para recuperar la contraseña
-      console.log('Correo Electrónico:', this.email);
-      // Luego puedes redirigir al usuario a otra página usando Vue Router
+    async recoverPassword() {
+      try {
+        const response = await axios.post('http://localhost:3000/api/auth/forgot-password', {
+          email: this.email
+        });
+        console.log('Correo de recuperación enviado:', response.data);
+        // Aquí podrías mostrar un mensaje al usuario confirmando que se ha enviado el correo
+      } catch (error) {
+        console.error('Error al enviar correo de recuperación:', error.response.data);
+        // Aquí podrías manejar el error y mostrar un mensaje al usuario
+      }
     }
   }
 }
