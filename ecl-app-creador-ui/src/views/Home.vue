@@ -52,7 +52,7 @@ export default {
     methods: {
         async fetchData() {
             try {
-                const response = await axios.get('http://localhost:3000/api/maps');
+                const response = await axios.get('http://200.13.4.195:3000/api/maps');
                 this.maps = response.data;
                 this.$nextTick(() => {
                     this.initMaps();
@@ -67,7 +67,7 @@ export default {
                 if (mapElement) {
                     const mapInstance = L.map(mapElement).setView(map.coordinates, 13);
                     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                        attribution: '© OpenStreetMap contributors'
+                        attribution: ''
                     }).addTo(mapInstance);
                     L.marker(map.coordinates).addTo(mapInstance)
                         .bindPopup(map.name)
@@ -89,7 +89,7 @@ export default {
         },
         async updateMap(updatedForm) {
             try {
-                const response = await axios.put(`http://localhost:3000/api/maps/${updatedForm._id}`, {
+                const response = await axios.put(`http://200.13.4.195:3000/api/maps/${updatedForm._id}`, {
                     name: updatedForm.name,
                     description: updatedForm.description,
                     coordinates: updatedForm.latlng,
@@ -124,7 +124,7 @@ export default {
         },
         deleteMap(index) {
             const mapId = this.maps[index]._id;
-            axios.delete(`http://localhost:3000/api/maps/${mapId}`)
+            axios.delete(`http://200.13.4.195:3000/api/maps/${mapId}`)
                 .then(response => {
                     console.log('Mapa eliminado correctamente:', response.data);
                     this.maps.splice(index, 1);

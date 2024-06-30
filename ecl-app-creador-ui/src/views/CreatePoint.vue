@@ -78,7 +78,7 @@ export default {
             this.map = L.map('map').setView(this.form.latlng, 13);
 
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '© OpenStreetMap contributors'
+                attribution: ''
             }).addTo(this.map);
 
             this.marker = L.marker(this.form.latlng, { draggable: true }).addTo(this.map)
@@ -92,7 +92,7 @@ export default {
         },
         async handleSubmit() {
             try {
-                const response = await axios.post('http://localhost:3000/api/maps/', {
+                const response = await axios.post('http://200.13.4.195:3000/api/maps/', {
                     name: this.form.name,
                     description: this.form.description,
                     coordinates: this.form.latlng, // Enviar las coordenadas al backend

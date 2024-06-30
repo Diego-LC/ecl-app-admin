@@ -94,7 +94,7 @@ export default {
         // Inicializar el mapa de Leaflet para seleccionar la ubicación
         const map = L.map('edit-map').setView([this.editForm.latlng[0], this.editForm.latlng[1]], 13);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '© OpenStreetMap contributors'
+            attribution: ''
         }).addTo(map);
 
         const marker = L.marker([this.editForm.latlng[0], this.editForm.latlng[1]], { draggable: true }).addTo(map);
