@@ -54,7 +54,7 @@ export default {
     async resetPassword() {
       try {
         const token = this.route.params.token;
-        const response = await axios.post(`http://localhost:3000/api/auth/reset-password/${token}`, {
+        const response = await axios.post(`http://localhost:3000/api/auth/reset/${token}`, {
           password: this.password
         });
         alert('Contraseña restablecida correctamente.');
