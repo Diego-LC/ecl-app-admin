@@ -1,51 +1,79 @@
 <template>
-    <div class="flex justify-center items-center h-screen bg-white">
-      <div class="p-8 rounded-lg shadow-md text-center w-96">
-        <h2 class="text-2xl mb-6">Restablecer Contraseña</h2>
-        <form @submit.prevent="resetPassword">
-          <div class="mb-6 text-left">
-            <label for="password" class="block font-bold mb-1">Nueva Contraseña:</label>
-            <input type="password" id="password" v-model="password" required
-              class="w-full px-3 py-2 border border-gray-300 rounded-md">
-          </div>
-          <button type="submit" class="w-full px-3 py-2 bg-yellow-500 text-white rounded-md">Restablecer Contraseña</button>
-        </form>
+  <div class="flex min-h-screen">
+    <!-- Left side with chromed background -->
+    <div class="hidden w-1/2 bg-gradient-to-r from-purple-300 to-purple-600 lg:flex items-center justify-center">
+      <div class="text-center">
+        <h1 class="text-white text-3xl md:text-4xl font-bold mb-4">Bienvenid@!</h1>
+        <p class="text-white text-base md:text-lg">Emergencias Chile.</p>
       </div>
     </div>
-  </template>
-  
-  <script>
-  import axios from 'axios';
-  import { useRoute, useRouter } from 'vue-router';
-  
-  export default {
-    data() {
-      return {
-        password: ''
-      };
-    },
-    setup() {
-      const route = useRoute();
-      const router = useRouter();
-      return { route, router };
-    },
-    methods: {
-      async resetPassword() {
-        try {
-          const token = this.route.params.token;
-          const response = await axios.post(`http://localhost:3000/api/auth/reset/${token}`, {
-            token: this.token,
-            password: this.password
-          });
-          console.log('Contraseña restablecida:', response.data);
-          // Redirigir al usuario a la página de inicio de sesión o mostrar un mensaje de éxito
-          this.router.push('/login');
-        } catch (error) {
-          console.error('Error al restablecer la contraseña:', error.response.data);
-          // Manejar el error y mostrar un mensaje al usuario
-        }
+
+    <!-- Right side with reset form -->
+    <div class="flex items-center justify-center w-full lg:w-1/2 bg-gray-200 p-8">
+      <div class="w-full max-w-md space-y-8">
+        <div>
+          <h2 class="text-2xl font-extrabold text-center text-gray-900">Restablecer Contraseña</h2>
+          <p class="mt-2 text-sm text-center text-gray-600">Ingrese su nueva contraseña.</p>
+        </div>
+        <form @submit.prevent="resetPassword" class="space-y-6">
+          <div>
+            <label for="password" class="block text-sm font-medium text-gray-700">Nueva Contraseña</label>
+            <input v-model="password" id="password" name="password" type="password" autocomplete="new-password" required
+              class="block w-full px-3 py-2 mt-1 text-gray-900 placeholder-gray-500 border rounded-md shadow-sm focus:ring-purple-500 focus:border-purple-500 sm:text-sm" />
+          </div>
+          <div>
+            <button type="submit" class="btn-primary w-full bg-purple-500 hover:bg-purple-600 text-white">
+              Restablecer Contraseña
+            </button>
+          </div>
+        </form>
+        <div class="text-sm text-center">
+          <router-link to="/login" class="font-medium text-purple-600 hover:text-purple-500">Volver al inicio de sesión</router-link>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import axios from 'axios';
+import { useRoute, useRouter } from 'vue-router';
+
+export default {
+  data() {
+    return {
+      password: ''
+    };
+  },
+  setup() {
+    const route = useRoute();
+    const router = useRouter();
+    return { route, router };
+  },
+  methods: {
+    async resetPassword() {
+      try {
+        const token = this.route.params.token;
+        const response = await axios.post(`http://localhost:3000/api/auth/reset-password/${token}`, {
+          password: this.password
+        });
+        alert('Contraseña restablecida correctamente.');
+        this.router.push('/login');
+      } catch (error) {
+        console.error(error);
+        alert('Error al intentar restablecer la contraseña.');
       }
     }
   }
-  </script>
-  
+};
+</script>
+
+<style scoped>
+.no-scroll {
+  overflow: hidden;
+}
+
+.btn-primary {
+  background-color: #6B46C1; /* Cambiar al color deseado */
+}
+</style>

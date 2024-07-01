@@ -59,7 +59,7 @@ export default {
   methods: {
     async login() {
       try {
-        const response = await axios.post('http://200.13.4.195:3000/api/auth/login', {
+        const response = await axios.post('http://localhost:3000/api/auth/login', {
           email: this.email,
           password: this.password
         });
