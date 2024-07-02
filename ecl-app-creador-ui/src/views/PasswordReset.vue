@@ -28,7 +28,8 @@
           </div>
         </form>
         <div class="text-sm text-center">
-          <router-link to="/login" class="font-medium text-purple-600 hover:text-purple-500">Volver al inicio de sesión</router-link>
+          <router-link to="/login" class="font-medium text-purple-600 hover:text-purple-500">Volver al inicio de
+            sesión</router-link>
         </div>
       </div>
     </div>
@@ -54,7 +55,7 @@ export default {
     async resetPassword() {
       try {
         const token = this.route.params.token;
-        const response = await axios.post(`http://localhost:3000/api/auth/reset/${token}`, {
+        const response = await axios.post(`http://200.13.4.195:3000/api/auth/reset/${token}`, {
           password: this.password
         });
         alert('Contraseña restablecida correctamente.');
@@ -74,6 +75,7 @@ export default {
 }
 
 .btn-primary {
-  background-color: #6B46C1; /* Cambiar al color deseado */
+  background-color: #6B46C1;
+  /* Cambiar al color deseado */
 }
 </style>

@@ -13,7 +13,8 @@
       <div class="w-full max-w-md space-y-8">
         <div>
           <h2 class="text-2xl font-extrabold text-center text-gray-900">Recuperar Contraseña</h2>
-          <p class="mt-2 text-sm text-center text-gray-600">Ingrese su correo electrónico para recuperar su contraseña.</p>
+          <p class="mt-2 text-sm text-center text-gray-600">Ingrese su correo electrónico para recuperar su contraseña.
+          </p>
         </div>
         <form @submit.prevent="recoverPassword" class="space-y-6">
           <div>
@@ -28,7 +29,8 @@
           </div>
         </form>
         <div class="text-sm text-center">
-          <router-link to="/login" class="font-medium text-green-600 hover:text-green-500">Volver al inicio de sesión</router-link>
+          <router-link to="/login" class="font-medium text-green-600 hover:text-green-500">Volver al inicio de
+            sesión</router-link>
         </div>
       </div>
     </div>
@@ -47,11 +49,11 @@ export default {
   methods: {
     async recoverPassword() {
       try {
-        const response = await axios.post('http://localhost:3000/api/auth/forgot-password', {
+        const response = await axios.post('http://200.13.4.195:3000/api/auth/forgot-password', {
           email: this.email
         });
         alert('Se ha enviado un correo electrónico para restablecer su contraseña.');
-        
+
       } catch (error) {
         console.error(error);
         alert('Error al intentar recuperar la contraseña.');
@@ -67,6 +69,6 @@ export default {
 }
 
 .btn-primary {
-  background-color: #18c44c; /* Cambiar al color deseado */
-}
-</style>
+  background-color: #18c44c;
+  /* Cambiar al color deseado */
+}</style>
