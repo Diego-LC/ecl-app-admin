@@ -61,8 +61,26 @@
 
 <script>
 export default {
-    // Componente Navbar
-}
+    data() {
+        return {
+            isMenuOpen: false
+        };
+    },
+    methods: {
+        toggleMenu() {
+            this.isMenuOpen = !this.isMenuOpen;
+            if (this.isMenuOpen) {
+                document.body.classList.add('no-scroll'); // Evita el desplazamiento de la página
+            } else {
+                document.body.classList.remove('no-scroll');
+            }
+        },
+        logout() {
+            sessionStorage.removeItem('user');            // Lógica para cerrar sesión
+            this.$router.push('/login');
+        }
+    }
+};
 </script>
 
 <style scoped>

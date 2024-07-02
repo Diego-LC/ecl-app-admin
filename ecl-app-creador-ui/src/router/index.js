@@ -18,20 +18,20 @@ const routes = [
     path: '/create-point',
     name: 'create-point',
     component: CreatePoint,
-    meta: { requiresAuth: true, requiresRole: 'voluntario' }
+    meta: { requiresAuth: true, requiresRole: 'creador' }
   },
   {
     path: '/edit-point/:index',
     name: 'edit-point',
     component: EditPoint,
     props: true,
-    meta: { requiresAuth: true, requiresRole: 'voluntario' }
+    meta: { requiresAuth: true, requiresRole: 'creador' }
   },
   {
     path: '/home',
     name: 'home',
     component: Home,
-    meta: { requiresAuth: true, requiresRole: 'voluntario' }
+    meta: { requiresAuth: true, requiresRole: 'creador' }
   },
   {
     path: '/login',
@@ -68,7 +68,7 @@ const router = createRouter({
 
 router.beforeEach((to, from, next) => {
   const requiresAuth = to.matched.some(record => record.meta.requiresAuth);
-  const user = JSON.parse(localStorage.getItem('user'));
+  const user = JSON.parse(sessionStorage.getItem('user'));
 
   if (requiresAuth && !user) {
     next('/login');
