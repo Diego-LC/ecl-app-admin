@@ -76,7 +76,7 @@ export default {
             }
         },
         logout() {
-            localStorage.removeItem('user');            // Lógica para cerrar sesión
+            sessionStorage.removeItem('user');            // Lógica para cerrar sesión
             this.$router.push('/login');
         }
     }

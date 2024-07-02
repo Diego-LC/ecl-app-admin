@@ -64,7 +64,7 @@ export default {
           password: this.password
         });
         if (response.data.token) {
-          localStorage.setItem('user', JSON.stringify(response.data));
+          sessionStorage.setItem('user', JSON.stringify(response.data));
           this.$router.push('/home');
         } else {
           alert('Error: ' + response.data.message);
