@@ -1,11 +1,11 @@
 <template>
-    <div class="bg-gray-100">
+    <div class="bg-gray-100 min-h-screen">
         <Navbar />
-        <div class="container mx-auto border rounded-lg w-5/6 px-6 py-8 bg-white mt-3">
-            <h1 class="text-3xl font-bold mb-4">Puntos de Acopio</h1>
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-4">
+        <div class="container mx-auto border rounded-lg w-full sm:w-5/6 px-4 sm:px-6 py-6 sm:py-8 bg-white mt-3">
+            <h1 class="text-2xl sm:text-3xl font-bold mb-4">Puntos de Acopio</h1>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-4">
                 <div v-for="(map, index) in maps" :key="index" class="rounded-lg overflow-hidden shadow-md relative">
-                    <div :id="'map-' + index" class="w-full h-200 rounded-lg relative z-10"
+                    <div :id="'map-' + index" class="w-full h-52 sm:h-64 rounded-lg relative z-10"
                         :style="{ 'pointer-events': editingIndex !== -1 ? 'none' : 'auto' }">
                     </div>
                     <div class="flex justify-center mt-2 space-x-2">
@@ -144,13 +144,11 @@ export default {
 </script>
 
 <style scoped>
-.h-200 {
-    height: 300px;
-    width: 100%;
+.h-52 {
+    height: 13rem;
 }
 
-.z-10 {
-    z-index: 10;
-    /* Ajusta el z-index del mapa para que esté delante */
+.h-64 {
+    height: 16rem;
 }
 </style>
