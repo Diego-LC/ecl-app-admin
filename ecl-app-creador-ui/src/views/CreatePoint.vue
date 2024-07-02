@@ -3,8 +3,8 @@
         <Navbar />
 
         <div class="container mx-auto border rounded-lg w-3/4 px-6 py-8 bg-white mt-3">
-            <h2 class="text-2xl font-bold mb-4 ">Crear Nuevo Punto de Acopio</h2>
-            <hr class="border-l-2 border-gray-300  w-full pb-4">
+            <h2 class="text-2xl font-bold mb-4">Crear Nuevo Punto de Acopio</h2>
+            <hr class="border-l-2 border-gray-300 w-full pb-4">
 
             <div class="flex">
                 <form @submit.prevent="handleSubmit" class="w-1/2 pr-4">
@@ -18,6 +18,13 @@
                         <label for="description" class="block text-gray-700 text-lg">Descripción:</label>
                         <textarea id="description" v-model="form.description"
                             class="w-full border-2 border-gray-300 p-2 rounded-lg" required></textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="image" class="block text-gray-700 text-lg">Imagen:</label>
+                        <input type="file" id="image" @change="handleImageChange" accept="image/*" class="mb-2">
+                        <img v-if="form.imagePreview" :src="form.imagePreview" alt="Preview de la imagen seleccionada"
+                            class="mb-2" style="max-width: 100%; max-height: 300px;">
                     </div>
 
                     <div class="mb-4">
@@ -67,7 +74,9 @@ export default {
                 name: '',
                 description: '',
                 latlng: [-38.73965, -72.59842], // Coordenadas iniciales por defecto
-                resources: [] // Array para almacenar recursos seleccionados
+                resources: [], // Array para almacenar recursos seleccionados
+                image: null, // Variable para almacenar la imagen seleccionada
+                imagePreview: null // Variable para almacenar la vista previa de la imagen
             },
             map: null,
             marker: null
@@ -75,6 +84,7 @@ export default {
     },
     methods: {
         initMap() {
+            console.log('Inicializando el mapa...');
             this.map = L.map('map').setView(this.form.latlng, 13);
 
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -88,15 +98,41 @@ export default {
             this.marker.on('dragend', this.updateLatLng);
         },
         updateLatLng() {
+            console.log('Actualizando coordenadas...');
             this.form.latlng = [this.marker.getLatLng().lat, this.marker.getLatLng().lng];
+            console.log('Nuevas coordenadas:', this.form.latlng);
+        },
+        handleImageChange(event) {
+            const file = event.target.files[0];
+            console.log('Imagen seleccionada:', file);
+            if (file) {
+                this.form.image = file;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    this.form.imagePreview = e.target.result;
+                    console.log('Vista previa de la imagen:', this.form.imagePreview);
+                };
+                reader.readAsDataURL(file);
+            }
         },
         async handleSubmit() {
             try {
-                const response = await axios.post('http://200.13.4.195:3000/api/maps/', {
-                    name: this.form.name,
-                    description: this.form.description,
-                    coordinates: this.form.latlng, // Enviar las coordenadas al backend
-                    resources: this.form.resources
+                console.log('Enviando formulario...');
+                // Crear un FormData para enviar la imagen
+                const formData = new FormData();
+                formData.append('name', this.form.name);
+                formData.append('description', this.form.description);
+                formData.append('coordinates', JSON.stringify(this.form.latlng));
+
+                formData.append('resources', this.form.resources.join(','));
+                if (this.form.image) {
+                    formData.append('image', this.form.image);
+                }
+
+                const response = await axios.post('http://200.13.4.195:3000/api/maps/', formData, {
+                    headers: {
+                        'Content-Type': 'multipart/form-data'
+                    }
                 });
                 console.log('Respuesta del servidor:', response.data);
 
@@ -111,15 +147,19 @@ export default {
             }
         },
         resetForm() {
+            console.log('Reseteando formulario...');
             this.form.name = '';
             this.form.description = '';
             this.form.latlng = [-38.73965, -72.59842];
             this.form.resources = [];
+            this.form.image = null;
+            this.form.imagePreview = null;
             this.marker.setLatLng(this.form.latlng);
             this.map.setView(this.form.latlng, 13);
         }
     },
     mounted() {
+        console.log('Componente montado...');
         this.initMap();
     }
 }
