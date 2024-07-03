@@ -44,6 +44,8 @@
 </template>
 
 <script>
+import axios from 'axios';
+
 export default {
   data() {
     return {
@@ -53,12 +55,25 @@ export default {
     };
   },
   methods: {
-    register() {
-      // Aquí puedes agregar la lógica para registrar al usuario
-      console.log('Usuario:', this.username);
-      console.log('Correo Electrónico:', this.email);
-      console.log('Contraseña:', this.password);
-      // Luego puedes redirigir al usuario a otra página usando Vue Router
+    async register() {
+      try {
+        const response = await axios.post('http://200.13.4.195:3000/api/auth/register', {
+          name: this.username,
+          email: this.email,
+          password: this.password,
+          role: 'creador' // Aquí defines el rol según tu lógica de negocio
+        });
+
+        console.log('Respuesta del servidor:', response.data);
+        alert('Registro exitoso. Por favor, inicia sesión.');
+
+        // Puedes redirigir al usuario a otra página usando Vue Router después del registro exitoso
+        this.$router.push('/login');
+        
+      } catch (error) {
+        console.error('Error al registrar:', error);
+        alert('Error al intentar registrarse.');
+      }
     }
   }
 };
