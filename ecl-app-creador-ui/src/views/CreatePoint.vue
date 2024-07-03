@@ -2,7 +2,7 @@
     <div class="bg-gray-100 pb-6">
         <Navbar />
 
-        <div class="container mx-auto border rounded-lg w-3/4 px-6 py-8 bg-white mt-3">
+        <div class="container mx-auto border rounded-lg w-3/4 px-6 py-8 bg-white mt-3 relative z-20">
             <h2 class="text-2xl font-bold mb-4">Crear Nuevo Punto de Acopio</h2>
             <hr class="border-l-2 border-gray-300 w-full pb-4">
 
