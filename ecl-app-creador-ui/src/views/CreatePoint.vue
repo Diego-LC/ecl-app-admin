@@ -1,13 +1,13 @@
 <template>
-    <div class="bg-gray-100 pb-6">
+    <div class="bg-gray-100 pb-6" style="background-image: url('/fondo1.avif');">
         <Navbar />
 
-        <div class="container mx-auto border rounded-lg w-3/4 px-6 py-8 bg-white mt-3 relative z-20">
+        <div class="container mx-auto border rounded-lg px-6 py-8 bg-white mt-3 relative z-20 max-w-full lg:w-3/4">
             <h2 class="text-2xl font-bold mb-4">Crear Nuevo Punto de Acopio</h2>
             <hr class="border-l-2 border-gray-300 w-full pb-4">
 
-            <div class="flex">
-                <form @submit.prevent="handleSubmit" class="w-1/2 pr-4">
+            <div class="flex flex-col lg:flex-row">
+                <form @submit.prevent="handleSubmit" class="w-full lg:w-1/2 lg:pr-4">
                     <div class="mb-4">
                         <label for="name" class="block text-gray-700 text-lg">Nombre:</label>
                         <input type="text" id="name" v-model="form.name"
@@ -24,7 +24,7 @@
                         <label for="image" class="block text-gray-700 text-lg">Imagen:</label>
                         <input type="file" id="image" @change="handleImageChange" accept="image/*" class="mb-2">
                         <img v-if="form.imagePreview" :src="form.imagePreview" alt="Preview de la imagen seleccionada"
-                            class="mb-2" style="max-width: 100%; max-height: 300px;">
+                            class="mb-2 max-w-full max-h-64">
                     </div>
 
                     <div class="mb-4">
@@ -50,13 +50,14 @@
                     <button type="submit" class="btn-primary">Guardar Punto de Acopio</button>
                 </form>
 
-                <div class="w-1/2">
-                    <div id="map" class="h-200"></div>
+                <div class="w-full lg:w-1/2 mt-4 lg:mt-0">
+                    <div id="map" class="h-64 lg:h-200"></div>
                 </div>
             </div>
         </div>
     </div>
 </template>
+
 
 <script>
 import axios from 'axios';

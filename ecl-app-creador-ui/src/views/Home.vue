@@ -1,28 +1,40 @@
 <template>
-    <div class="bg-gray-100 min-h-screen">
-        <Navbar />
-        <div class="container mx-auto border rounded-lg w-full sm:w-5/6 px-4 sm:px-6 py-6 sm:py-8 bg-white mt-3">
-            <h1 class="text-2xl sm:text-3xl font-bold mb-4">Puntos de Acopio</h1>
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-4">
-                <div v-for="(map, index) in maps" :key="index" class="rounded-lg overflow-hidden shadow-md relative">
-                    <div :id="'map-' + index" class="w-full h-52 sm:h-64 rounded-lg relative z-10"
-                        :style="{ 'pointer-events': editingIndex !== -1 ? 'none' : 'auto' }">
+    <div class="bg-gray-100 min-h-screen relative overflow-hidden">
+        <!-- Fondo difuminado fijo -->
+        <div class="absolute inset-0 bg-cover bg-center z-0 bg-blue-100"
+            style="background-image: url('/fondo1.avif'); filter: blur(11px);"></div>
+
+        <!-- Contenido principal -->
+        <div class="relative z-10">
+            <Navbar />
+            <div
+                class="container mx-auto border rounded-lg w-full sm:w-5/6 px-4 sm:px-6 py-6 sm:py-8 bg-white bg-opacity-95 mt-3">
+                <h1 class="text-2xl sm:text-3xl font-bold mb-4">Puntos de Acopio</h1>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-4">
+                    <div v-for="(map, index) in maps" :key="index" class="rounded-lg overflow-hidden shadow-md relative">
+                        <div :id="'map-' + index" class="w-full h-52 sm:h-64 rounded-lg relative z-10"
+                            :style="{ 'pointer-events': editingIndex !== -1 ? 'none' : 'auto' }">
+                        </div>
+                        <div class="flex justify-center mt-2 space-x-2">
+                            <button @click="editMap(index)" :disabled="editingIndex !== -1"
+                                class="btn-primary">Editar</button>
+                            <button @click="deleteMap(index)" :disabled="editingIndex !== -1"
+                                class="btn-custom">Borrar</button>
+                        </div>
+                        <hr class="m-2 w-75 mx-auto">
+                        <p class="text-center mt-2">{{ map.name }}</p>
+                        <hr>
                     </div>
-                    <div class="flex justify-center mt-2 space-x-2">
-                        <button @click="editMap(index)" :disabled="editingIndex !== -1" class="btn-primary">Editar</button>
-                        <button @click="deleteMap(index)" :disabled="editingIndex !== -1" class="btn-custom">Borrar</button>
-                    </div>
-                    <p class="text-center mt-2">{{ map.name }}</p>
                 </div>
             </div>
-        </div>
 
-        <!-- Modal para editar puntos de acopio -->
-        <EditPointModal v-if="editingIndex !== -1" :editForm="editForm" @updateMap="updateMap" @cancelEdit="cancelEdit"
-            @updateLatLng="updateLatLng" />
+            <!-- Modal para editar puntos de acopio -->
+            <EditPointModal v-if="editingIndex !== -1" :editForm="editForm" @updateMap="updateMap" @cancelEdit="cancelEdit"
+                @updateLatLng="updateLatLng" />
+        </div>
     </div>
 </template>
-
+  
 <script>
 import axios from 'axios';
 import L from 'leaflet';
@@ -150,5 +162,16 @@ export default {
 
 .h-64 {
     height: 16rem;
+
+
+}
+
+.bg-cover-fixed {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    z-index: -1;
 }
 </style>

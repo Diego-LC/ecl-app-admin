@@ -7,7 +7,7 @@ body {
 }
 
 .btn-custom {
-    @apply bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-full
+    @apply bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-full
 }
 
 .btn-primary {
@@ -16,4 +16,30 @@ body {
 
 .btn-warning {
     @apply bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 rounded-full
+}
+
+.grid-lines {
+    position: relative;
+}
+
+.grid-lines::before,
+.grid-lines::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    background-image: linear-gradient(to right, rgba(0, 0, 0, 0.1) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.1) 1px, transparent 1px);
+    background-size: 20px 20px;
+    /* Adjust this to change the grid cell size */
+    background-color: var(--tw-bg-opacity, 1) !important;
+    /* Ensure the grid lines use the background color */
+}
+
+.bg-custom-lighter::before,
+.bg-custom-lighter::after {
+    background-color: #8c44d3;
 }

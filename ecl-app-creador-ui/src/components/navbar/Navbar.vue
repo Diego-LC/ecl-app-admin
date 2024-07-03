@@ -45,15 +45,20 @@
             </div>
         </div>
 
-        <div class="container mx-auto mt-4 hidden lg:flex justify-end">
-            <router-link to="/create-point" class="text-white px-3 py-2 btn-warning rounded-md text-base">
+        <div class="container mx-auto mt-4 hidden lg:flex justify-end space-x-4">
+            <router-link to="/create-point"
+                class="text-white font-bold px-3 py-2 hover:bg-yellow-600 border rounded-md text-base">
                 Crear puntos de Acopio
             </router-link>
+
+            <button @click="logout" class="text-white font-bold px-3 py-2 border hover:bg-red-700 rounded-md text-base">
+                Cerrar sesión
+            </button>
         </div>
 
         <!-- Capa de fondo oscuro para el menú desplegable en pantallas pequeñas -->
         <div :class="{ 'hidden': !isMenuOpen, 'block': isMenuOpen }"
-            class="fixed inset-0 bg-blue-400 bg-opacity-95 flex flex-col items-center justify-center z-50 lg:hidden">
+            class="fixed inset-0 bg-blue-500 bg-opacity-95 flex flex-col items-center justify-center z-50 lg:hidden">
             <button @click="toggleMenu" class="absolute top-4 right-4 text-white">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                     stroke="currentColor" class="size-6">
@@ -61,12 +66,16 @@
                 </svg>
             </button>
             <router-link to="/home" @click="toggleMenu"
-                class="block text-white bg-blue-600 hover:bg-blue-700 w-60 text-center px-3 py-2 rounded-md text-2xl font-medium">
+                class="block text-white  hover:bg-blue-700 w-60 text-center px-3 py-2 rounded-md text-2xl font-medium">
                 Home
             </router-link>
             <router-link to="/create-point" @click="toggleMenu"
-                class="block text-white bg-yellow-500 mt-3 w-60 hover:bg-yellow-700 px-3 py-2 rounded-md text-2xl font-medium">
+                class="block text-white  mt-3 w-60 hover:bg-blue-700 px-3 py-2 rounded-md text-2xl font-medium">
                 Puntos de Acopio
+            </router-link>
+            <router-link to="/" @click="toggleMenu"
+                class="block text-white  mt-3 w-60 hover:bg-red-600 text-center px-3 py-2 rounded-md text-2xl font-medium">
+                Cerrar sesion
             </router-link>
         </div>
     </nav>
