@@ -138,7 +138,7 @@ export default {
                 console.log('Respuesta del servidor:', response.data);
 
                 // Manejar la respuesta del servidor según sea necesario
-                alert('Punto de acopio guardado exitosamente!');
+                // alert('Punto de acopio guardado exitosamente!');
 
                 // Resetea el formulario después de guardar
                 this.resetForm();
