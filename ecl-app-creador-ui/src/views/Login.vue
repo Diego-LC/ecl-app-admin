@@ -1,7 +1,7 @@
 <template>
   <div class="flex min-h-screen">
     <!-- Left side with chromed background -->
-    <div class="hidden w-1/2 bg-gradient-to-r from-blue-300  to-blue-600 lg:flex items-center justify-center">
+    <div class="hidden w-1/2 bg-gradient-to-r from-yellow-400  to-yellow-600 lg:flex items-center justify-center">
       <div class="text-center">
         <h1 class="text-white text-3xl md:text-4xl font-bold mb-4">Bienvenid@!</h1>
         <p class="text-white text-base md:text-lg">Emergencias Chile.</p>

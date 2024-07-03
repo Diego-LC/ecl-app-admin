@@ -1,7 +1,7 @@
 <template>
   <div class="flex min-h-screen">
     <!-- Left side with chromed background -->
-    <div class="hidden w-1/2 bg-gradient-to-r from-blue-300 to-blue-600 lg:flex items-center justify-center">
+    <div class="hidden w-1/2 bg-gradient-to-r from-yellow-400  to-yellow-600 lg:flex items-center justify-center">
       <div class="text-center">
         <h1 class="text-white text-3xl md:text-4xl font-bold mb-4">Bienvenid@!</h1>
         <p class="text-white text-base md:text-lg">Emergencias Chile.</p>
@@ -36,7 +36,8 @@
           </button>
         </form>
         <div class="text-sm text-center">
-          <router-link to="/login" class="font-medium text-blue-600 hover:text-blue-500">¿Ya tienes una cuenta? Inicia sesión</router-link>
+          <router-link to="/login" class="font-medium text-blue-600 hover:text-blue-500">¿Ya tienes una cuenta? Inicia
+            sesión</router-link>
         </div>
       </div>
     </div>
@@ -69,7 +70,7 @@ export default {
 
         // Puedes redirigir al usuario a otra página usando Vue Router después del registro exitoso
         this.$router.push('/login');
-        
+
       } catch (error) {
         console.error('Error al registrar:', error);
         alert('Error al intentar registrarse.');
