@@ -60,14 +60,18 @@
 
 
 <script>
-import axios from 'axios';
-import L from 'leaflet';
+import { inject } from 'vue';
 import 'leaflet/dist/leaflet.css';
 import Navbar from '../components/navbar/Navbar.vue';
 
 export default {
     components: {
         Navbar
+    },
+    setup() {
+        const apiService = inject('apiService');
+        const mapService = inject('mapService');
+        return { apiService, mapService };
     },
     data() {
         return {
@@ -86,17 +90,11 @@ export default {
     methods: {
         initMap() {
             console.log('Inicializando el mapa...');
-            this.map = L.map('map').setView(this.form.latlng, 13);
-
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: ''
-            }).addTo(this.map);
-
-            this.marker = L.marker(this.form.latlng, { draggable: true }).addTo(this.map)
-                .bindPopup('Arrastra para seleccionar la ubicación')
-                .openPopup();
-
-            this.marker.on('dragend', this.updateLatLng);
+            this.map = this.mapService.initializeMap('map', this.form.latlng, 13);
+            if (this.map) {
+                this.marker = this.mapService.addDraggableMarker(this.map, this.form.latlng, 'Arrastra para seleccionar la ubicación');
+                this.marker.on('dragend', this.updateLatLng);
+            }
         },
         updateLatLng() {
             console.log('Actualizando coordenadas...');
@@ -130,7 +128,7 @@ export default {
                     formData.append('image', this.form.image);
                 }
 
-                const response = await axios.post('http://200.13.4.195:3000/api/maps/', formData, {
+                const response = await this.apiService.post('/api/maps/', formData, {
                     headers: {
                         'Content-Type': 'multipart/form-data'
                     }
