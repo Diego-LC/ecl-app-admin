@@ -1,12 +1,13 @@
 import L from 'leaflet';
+import { MapConfig } from '../config/MapConfig.js';
 
 export class MapService {
   initializeMap(elementId, coordinates, zoom) {
     const mapElement = document.getElementById(elementId);
     if (mapElement) {
       const map = L.map(elementId).setView(coordinates, zoom);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: ''
+      L.tileLayer(MapConfig.TILE_LAYER_URL, {
+        attribution: MapConfig.TILE_LAYER_ATTRIBUTION
       }).addTo(map);
       return map;
     }

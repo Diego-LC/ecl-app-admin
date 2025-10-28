@@ -63,6 +63,7 @@
 import { inject } from 'vue';
 import 'leaflet/dist/leaflet.css';
 import Navbar from '../components/navbar/Navbar.vue';
+import { MapConfig } from '../config/MapConfig.js';
 
 export default {
     components: {
@@ -78,7 +79,7 @@ export default {
             form: {
                 name: '',
                 description: '',
-                latlng: [-38.73965, -72.59842], // Coordenadas iniciales por defecto
+                latlng: MapConfig.DEFAULT_COORDINATES, // Coordenadas iniciales por defecto
                 resources: [], // Array para almacenar recursos seleccionados
                 image: null, // Variable para almacenar la imagen seleccionada
                 imagePreview: null // Variable para almacenar la vista previa de la imagen
@@ -90,7 +91,7 @@ export default {
     methods: {
         initMap() {
             console.log('Inicializando el mapa...');
-            this.map = this.mapService.initializeMap('map', this.form.latlng, 13);
+            this.map = this.mapService.initializeMap('map', this.form.latlng, MapConfig.DEFAULT_MAP_ZOOM);
             if (this.map) {
                 this.marker = this.mapService.addDraggableMarker(this.map, this.form.latlng, 'Arrastra para seleccionar la ubicación');
                 this.marker.on('dragend', this.updateLatLng);
@@ -149,12 +150,12 @@ export default {
             console.log('Reseteando formulario...');
             this.form.name = '';
             this.form.description = '';
-            this.form.latlng = [-38.73965, -72.59842];
+            this.form.latlng = MapConfig.DEFAULT_COORDINATES;
             this.form.resources = [];
             this.form.image = null;
             this.form.imagePreview = null;
             this.marker.setLatLng(this.form.latlng);
-            this.map.setView(this.form.latlng, 13);
+            this.map.setView(this.form.latlng, MapConfig.DEFAULT_MAP_ZOOM);
         }
     },
     mounted() {
