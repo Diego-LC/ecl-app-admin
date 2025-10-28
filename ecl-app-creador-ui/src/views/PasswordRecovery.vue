@@ -36,9 +36,14 @@
 </template>
 
 <script>
-import axios from 'axios';
+import { inject } from 'vue';
+import { VALID_FRONTEND_PORTS } from '../constants/config.js';
 
 export default {
+  setup() {
+    const apiService = inject('apiService');
+    return { apiService };
+  },
   data() {
     return {
       email: ''
@@ -51,13 +56,13 @@ export default {
         const frontendPort = window.location.port;
 
         // Validar el puerto
-        const validPorts = ['4200', '4201', '4202'];
+        const validPorts = VALID_FRONTEND_PORTS;
         if (!validPorts.includes(frontendPort)) {
           throw new Error('Invalid frontend port');
         }
 
         // Enviar la solicitud con la cabecera personalizada
-        const response = await axios.post('http://200.13.4.195:3000/api/auth/forgot-password', {
+        await this.apiService.post('/api/auth/forgot-password', {
           email: this.email
         }, {
           headers: {

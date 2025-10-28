@@ -47,9 +47,14 @@
 </template>
 
 <script>
-import axios from 'axios';
+import { inject } from 'vue';
 
 export default {
+  setup() {
+    const apiService = inject('apiService');
+    const authService = inject('authService');
+    return { apiService, authService };
+  },
   data() {
     return {
       email: '',
@@ -59,15 +64,15 @@ export default {
   methods: {
     async login() {
       try {
-        const response = await axios.post('http://200.13.4.195:3000/api/auth/login', {
+        const response = await this.apiService.post('/api/auth/login', {
           email: this.email,
           password: this.password
         });
-        if (response.data.token) {
-          sessionStorage.setItem('user', JSON.stringify(response.data));
+        if (response.token) {
+          this.authService.saveUser(response);
           this.$router.push('/home');
         } else {
-          alert('Error: ' + response.data.message);
+          alert('Error: ' + response.message);
         }
       } catch (error) {
         console.error(error);
