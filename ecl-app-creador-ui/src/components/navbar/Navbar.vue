@@ -31,7 +31,7 @@
                         d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
                 </svg>
 
-                <span class="text-white">Creador</span>
+                <span class="text-white">Bienvenido : {{ usuario }}</span>
             </div>
 
         </div>
@@ -73,29 +73,41 @@
 </template>
 
 <script>
-export default {
+  import { inject } from 'vue';
+
+  export default {
+    setup() {
+      const authService = inject('authService');
+      return { authService };
+    },
     data() {
-        return {
-            isMenuOpen: false,
-            usuario: 'usuario' // Aquí deberías obtener el nombre del usuario real
-        };
+      return {
+        isMenuOpen: false,
+        usuario: '' // Inicialmente vacío
+      };
     },
     methods: {
-        toggleMenu() {
-            this.isMenuOpen = !this.isMenuOpen;
-            if (this.isMenuOpen) {
-                document.body.classList.add('no-scroll'); // Evita el desplazamiento de la página
-            } else {
-                document.body.classList.remove('no-scroll');
-            }
-        },
-        logout() {
-            sessionStorage.removeItem('user'); // Lógica para cerrar sesión
-            this.$router.push('/login');
+      toggleMenu() {
+        this.isMenuOpen = !this.isMenuOpen;
+        if (this.isMenuOpen) {
+          document.body.classList.add('no-scroll'); // Evita el desplazamiento de la página
+        } else {
+          document.body.classList.remove('no-scroll');
         }
+      },
+      logout() {
+        this.authService.logout(); // Lógica para cerrar sesión
+        this.$router.push('/login');
+      }
+    },
+    mounted() {
+      const user = this.authService.getUser();
+      if (user) {
+        this.usuario = user.name; // Establecer el nombre del usuario desde sessionStorage
+      }
     }
-};
-</script>
+  };
+  </script>
 
 <style scoped>
 .no-scroll {
