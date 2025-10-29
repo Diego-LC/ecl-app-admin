@@ -27,4 +27,24 @@ export class ApiService {
       throw error;
     }
   }
+
+  async put(endpoint, data, config = {}) {
+    try {
+      const response = await this.api.put(endpoint, data, config);
+      return response.data;
+    } catch (error) {
+      console.error(`Error updating data at ${endpoint}:`, error);
+      throw error;
+    }
+  }
+
+  async delete(endpoint, config = {}) {
+    try {
+      const response = await this.api.delete(endpoint, config);
+      return response.data;
+    } catch (error) {
+      console.error(`Error deleting data at ${endpoint}:`, error);
+      throw error;
+    }
+  }
 }

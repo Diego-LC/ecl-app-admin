@@ -4,6 +4,9 @@
 
         <div class="container mx-auto border rounded-lg px-6 py-8 bg-white mt-3 relative z-20 max-w-full lg:w-3/4">
             <h2 class="text-2xl font-bold mb-4">Crear Nuevo Punto de Acopio</h2>
+            <div v-if="notification.message" :class="notification.type === 'success' ? 'bg-green-100 border-green-400 text-green-700' : 'bg-red-100 border-red-400 text-red-700'" class="border px-4 py-3 rounded relative" role="alert">
+                <span class="block sm:inline">{{ notification.message }}</span>
+            </div>
             <hr class="border-l-2 border-gray-300 w-full pb-4">
 
             <div class="flex flex-col lg:flex-row">
@@ -85,7 +88,8 @@ export default {
                 imagePreview: null // Variable para almacenar la vista previa de la imagen
             },
             map: null,
-            marker: null
+            marker: null,
+            notification: { message: '', type: '' }
         };
     },
     methods: {
@@ -118,32 +122,30 @@ export default {
         async handleSubmit() {
             try {
                 console.log('Enviando formulario...');
-                // Crear un FormData para enviar la imagen
                 const formData = new FormData();
                 formData.append('name', this.form.name);
                 formData.append('description', this.form.description);
                 formData.append('coordinates', JSON.stringify(this.form.latlng));
-
                 formData.append('resources', this.form.resources.join(','));
                 if (this.form.image) {
                     formData.append('image', this.form.image);
                 }
 
-                const response = await this.apiService.post('/api/maps/', formData, {
+                await this.apiService.post('/api/maps/', formData, {
                     headers: {
                         'Content-Type': 'multipart/form-data'
                     }
                 });
-                console.log('Respuesta del servidor:', response.data);
 
-                // Manejar la respuesta del servidor según sea necesario
-                // alert('Punto de acopio guardado exitosamente!');
-
-                // Resetea el formulario después de guardar
+                this.notification = { message: '¡Punto de acopio guardado exitosamente!', type: 'success' };
                 this.resetForm();
             } catch (error) {
                 console.error('Error al guardar el punto de acopio:', error);
-                // Manejar el error (mostrar mensaje al usuario, etc.)
+                this.notification = { message: 'Error al guardar el punto de acopio.', type: 'error' };
+            } finally {
+                setTimeout(() => {
+                    this.notification.message = '';
+                }, 3000);
             }
         },
         resetForm() {
