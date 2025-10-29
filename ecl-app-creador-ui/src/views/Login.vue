@@ -68,11 +68,11 @@ export default {
           email: this.email,
           password: this.password
         });
-        if (response.token) {
-          this.authService.saveUser(response);
+        if (response.data && response.data.token) {
+          this.authService.saveUser(response.data);
           this.$router.push('/home');
         } else {
-          alert('Error: ' + response.message);
+          alert('Error: ' + (response.message || 'Respuesta inválida de la API'));
         }
       } catch (error) {
         console.error(error);
