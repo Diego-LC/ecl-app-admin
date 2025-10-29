@@ -2,7 +2,8 @@ version: '3.8'
 
 services:
   app:
-    image: registry.gitlab.com/dci-project/arqsoft-dci/proyectos/1s2024/emergenciaschile/ecl-app-creador:latest
+    build:
+      context: ./ecl-app-creador-ui
+      dockerfile: Dockerfile
     ports:
-      - "4201:4201"
- 
+      - "4202:4202"
