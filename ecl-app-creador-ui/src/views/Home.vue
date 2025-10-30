@@ -37,7 +37,6 @@
   
 <script>
 import { inject } from 'vue';
-import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import EditPointModal from '../components/modals/EditPointModal.vue';
 import Navbar from '../components/navbar/Navbar.vue';
@@ -123,7 +122,11 @@ export default {
             this.editForm.description = '';
             this.editForm.latlng = [];
             this.editForm.resources = [];
-            this.mapInstances.forEach(instance => instance && instance.remove());
+            for (const instance of this.mapInstances) {
+                if (instance) {
+                    instance.remove();
+                }
+            }
             this.mapInstances = [];
             this.fetchData();
         },
