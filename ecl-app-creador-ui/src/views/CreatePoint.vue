@@ -4,6 +4,9 @@
 
         <div class="container mx-auto border rounded-lg px-6 py-8 bg-white mt-3 relative z-20 max-w-full lg:w-3/4">
             <h2 class="text-2xl font-bold mb-4">Crear Nuevo Punto de Acopio</h2>
+            <div v-if="notification.message" :class="notification.type === 'success' ? 'bg-green-100 border-green-400 text-green-700' : 'bg-red-100 border-red-400 text-red-700'" class="border px-4 py-3 rounded relative" role="alert">
+                <span class="block sm:inline">{{ notification.message }}</span>
+            </div>
             <hr class="border-l-2 border-gray-300 w-full pb-4">
 
             <div class="flex flex-col lg:flex-row">
@@ -60,43 +63,43 @@
 
 
 <script>
-import axios from 'axios';
-import L from 'leaflet';
+import { inject } from 'vue';
 import 'leaflet/dist/leaflet.css';
 import Navbar from '../components/navbar/Navbar.vue';
+import { MapConfig } from '../config/MapConfig.js';
 
 export default {
     components: {
         Navbar
+    },
+    setup() {
+        const apiService = inject('apiService');
+        const mapService = inject('mapService');
+        return { apiService, mapService };
     },
     data() {
         return {
             form: {
                 name: '',
                 description: '',
-                latlng: [-38.73965, -72.59842], // Coordenadas iniciales por defecto
+                latlng: MapConfig.DEFAULT_COORDINATES, // Coordenadas iniciales por defecto
                 resources: [], // Array para almacenar recursos seleccionados
                 image: null, // Variable para almacenar la imagen seleccionada
                 imagePreview: null // Variable para almacenar la vista previa de la imagen
             },
             map: null,
-            marker: null
+            marker: null,
+            notification: { message: '', type: '' }
         };
     },
     methods: {
         initMap() {
             console.log('Inicializando el mapa...');
-            this.map = L.map('map').setView(this.form.latlng, 13);
-
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: ''
-            }).addTo(this.map);
-
-            this.marker = L.marker(this.form.latlng, { draggable: true }).addTo(this.map)
-                .bindPopup('Arrastra para seleccionar la ubicación')
-                .openPopup();
-
-            this.marker.on('dragend', this.updateLatLng);
+            this.map = this.mapService.initializeMap('map', this.form.latlng, MapConfig.DEFAULT_MAP_ZOOM);
+            if (this.map) {
+                this.marker = this.mapService.addDraggableMarker(this.map, this.form.latlng, 'Arrastra para seleccionar la ubicación');
+                this.marker.on('dragend', this.updateLatLng);
+            }
         },
         updateLatLng() {
             console.log('Actualizando coordenadas...');
@@ -119,44 +122,42 @@ export default {
         async handleSubmit() {
             try {
                 console.log('Enviando formulario...');
-                // Crear un FormData para enviar la imagen
                 const formData = new FormData();
                 formData.append('name', this.form.name);
                 formData.append('description', this.form.description);
                 formData.append('coordinates', JSON.stringify(this.form.latlng));
-
                 formData.append('resources', this.form.resources.join(','));
                 if (this.form.image) {
                     formData.append('image', this.form.image);
                 }
 
-                const response = await axios.post('http://200.13.4.195:3000/api/maps/', formData, {
+                await this.apiService.post('/api/maps/', formData, {
                     headers: {
                         'Content-Type': 'multipart/form-data'
                     }
                 });
-                console.log('Respuesta del servidor:', response.data);
 
-                // Manejar la respuesta del servidor según sea necesario
-                // alert('Punto de acopio guardado exitosamente!');
-
-                // Resetea el formulario después de guardar
+                this.notification = { message: '¡Punto de acopio guardado exitosamente!', type: 'success' };
                 this.resetForm();
             } catch (error) {
                 console.error('Error al guardar el punto de acopio:', error);
-                // Manejar el error (mostrar mensaje al usuario, etc.)
+                this.notification = { message: 'Error al guardar el punto de acopio.', type: 'error' };
+            } finally {
+                setTimeout(() => {
+                    this.notification.message = '';
+                }, 3000);
             }
         },
         resetForm() {
             console.log('Reseteando formulario...');
             this.form.name = '';
             this.form.description = '';
-            this.form.latlng = [-38.73965, -72.59842];
+            this.form.latlng = MapConfig.DEFAULT_COORDINATES;
             this.form.resources = [];
             this.form.image = null;
             this.form.imagePreview = null;
             this.marker.setLatLng(this.form.latlng);
-            this.map.setView(this.form.latlng, 13);
+            this.map.setView(this.form.latlng, MapConfig.DEFAULT_MAP_ZOOM);
         }
     },
     mounted() {

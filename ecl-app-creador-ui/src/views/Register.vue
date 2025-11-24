@@ -45,9 +45,14 @@
 </template>
 
 <script>
-import axios from 'axios';
+import { inject } from 'vue';
+import { CREATOR_ROLE } from '../constants/config.js';
 
 export default {
+  setup() {
+    const apiService = inject('apiService');
+    return { apiService };
+  },
   data() {
     return {
       username: '',
@@ -58,14 +63,14 @@ export default {
   methods: {
     async register() {
       try {
-        const response = await axios.post('http://200.13.4.195:3000/api/auth/register', {
+        const response = await this.apiService.post('/api/auth/register', {
           name: this.username,
           email: this.email,
           password: this.password,
-          role: 'creador' // Aquí defines el rol según tu lógica de negocio
+          role: CREATOR_ROLE // Aquí defines el rol según tu lógica de negocio
         });
 
-        console.log('Respuesta del servidor:', response.data);
+        console.log('Respuesta del servidor:', response);
         alert('Registro exitoso. Por favor, inicia sesión.');
 
         // Puedes redirigir al usuario a otra página usando Vue Router después del registro exitoso

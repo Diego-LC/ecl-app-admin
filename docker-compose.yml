@@ -1,8 +1,10 @@
-version: '3.8'
-
 services:
   app:
-    image: registry.gitlab.com/dci-project/arqsoft-dci/proyectos/1s2024/emergenciaschile/ecl-app-creador:latest
+    build:
+      context: ./ecl-app-creador-ui
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:3000}
+        VITE_BASE_PATH: ${VITE_BASE_PATH:-/creador/}
     ports:
-      - "4201:4201"
- 
+      - "${CREADOR_PORT:-4202}:4202"

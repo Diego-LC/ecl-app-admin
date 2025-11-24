@@ -37,25 +37,26 @@
 </template>
 
 <script>
-import axios from 'axios';
+import { inject } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 export default {
+  setup() {
+    const apiService = inject('apiService');
+    const route = useRoute();
+    const router = useRouter();
+    return { apiService, route, router };
+  },
   data() {
     return {
       password: ''
     };
   },
-  setup() {
-    const route = useRoute();
-    const router = useRouter();
-    return { route, router };
-  },
   methods: {
     async resetPassword() {
       try {
         const token = this.route.params.token;
-        const response = await axios.post(`http://200.13.4.195:3000/api/auth/reset/${token}`, {
+        await this.apiService.post(`/api/auth/reset/${token}`, {
           password: this.password
         });
         alert('Contraseña restablecida correctamente.');

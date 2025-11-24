@@ -36,8 +36,7 @@
 </template>
   
 <script>
-import axios from 'axios';
-import L from 'leaflet';
+import { inject } from 'vue';
 import 'leaflet/dist/leaflet.css';
 import EditPointModal from '../components/modals/EditPointModal.vue';
 import Navbar from '../components/navbar/Navbar.vue';
@@ -46,6 +45,11 @@ export default {
     components: {
         Navbar,
         EditPointModal
+    },
+    setup() {
+        const apiService = inject('apiService');
+        const mapService = inject('mapService');
+        return { apiService, mapService };
     },
     data() {
         return {
@@ -64,8 +68,7 @@ export default {
     methods: {
         async fetchData() {
             try {
-                const response = await axios.get('http://200.13.4.195:3000/api/maps');
-                this.maps = response.data;
+                this.maps = await this.apiService.get('/api/maps');
                 this.$nextTick(() => {
                     this.initMaps();
                 });
@@ -77,16 +80,11 @@ export default {
             this.maps.forEach((map, index) => {
                 const mapElement = document.getElementById(`map-${index}`);
                 if (mapElement) {
-                    const mapInstance = L.map(mapElement).setView(map.coordinates, 13);
-                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                        attribution: ''
-                    }).addTo(mapInstance);
-                    L.marker(map.coordinates).addTo(mapInstance)
-                        .bindPopup(map.name)
-                        .openPopup();
-                    this.mapInstances.push(mapInstance); // Agregar la instancia de mapa al array
-                } else {
-                    console.error(`Elemento de mapa no encontrado para el índice ${index}`);
+                    const mapInstance = this.mapService.initializeMap(`map-${index}`, map.coordinates, 13);
+                    if (mapInstance) {
+                        this.mapService.addDraggableMarker(mapInstance, map.coordinates, map.name);
+                        this.mapInstances.push(mapInstance);
+                    }
                 }
             });
         },
@@ -101,49 +99,46 @@ export default {
         },
         async updateMap(updatedForm) {
             try {
-                const response = await axios.put(`http://200.13.4.195:3000/api/maps/${updatedForm._id}`, {
+                const response = await this.apiService.put(`/api/maps/${updatedForm._id}`, {
                     name: updatedForm.name,
                     description: updatedForm.description,
                     coordinates: updatedForm.latlng,
                     resources: updatedForm.resources
                 });
-                console.log('Mapa actualizado correctamente:', response.data);
+                console.log('Mapa actualizado correctamente:', response);
                 this.maps[this.editingIndex].name = updatedForm.name;
                 this.maps[this.editingIndex].description = updatedForm.description;
                 this.maps[this.editingIndex].coordinates = updatedForm.latlng;
                 this.maps[this.editingIndex].resources = updatedForm.resources;
-                this.cancelEdit(); // Llamar a cancelEdit para limpiar y ocultar el modal
+                this.cancelEdit();
             } catch (error) {
                 console.error('Error al actualizar el punto de acopio:', error);
             }
         },
         cancelEdit() {
-            this.editingIndex = -1; // Reiniciar el índice de edición
+            this.editingIndex = -1;
             this.editForm._id = '';
             this.editForm.name = '';
             this.editForm.description = '';
             this.editForm.latlng = [];
             this.editForm.resources = [];
-
-            // Limpiar todos los mapInstances
-            this.mapInstances.forEach(instance => {
+            for (const instance of this.mapInstances) {
                 if (instance) {
-                    instance.remove(); // Remover todas las instancias de mapa existentes
+                    instance.remove();
                 }
-            });
-            this.mapInstances = []; // Reiniciar el array de instancias de mapa
+            }
+            this.mapInstances = [];
             this.fetchData();
         },
-        deleteMap(index) {
+        async deleteMap(index) {
             const mapId = this.maps[index]._id;
-            axios.delete(`http://200.13.4.195:3000/api/maps/${mapId}`)
-                .then(response => {
-                    console.log('Mapa eliminado correctamente:', response.data);
-                    this.maps.splice(index, 1);
-                })
-                .catch(error => {
-                    console.error('Error al eliminar el punto de acopio:', error);
-                });
+            try {
+                await this.apiService.delete(`/api/maps/${mapId}`);
+                console.log('Mapa eliminado correctamente');
+                this.maps.splice(index, 1);
+            } catch (error) {
+                console.error('Error al eliminar el punto de acopio:', error);
+            }
         },
         updateLatLng(newLatLng) {
             this.editForm.latlng = newLatLng;
