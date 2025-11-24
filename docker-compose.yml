@@ -1,9 +1,10 @@
-version: '3.8'
-
 services:
   app:
     build:
       context: ./ecl-app-creador-ui
       dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:3000}
+        VITE_BASE_PATH: ${VITE_BASE_PATH:-/creador/}
     ports:
-      - "4202:4202"
+      - "${CREADOR_PORT:-4202}:4202"
