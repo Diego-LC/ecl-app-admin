@@ -34,7 +34,7 @@
         </a>
         <a
           href="/creador/"
-          class="text-white hover:bg-customYellow-lighter px-3 py-2 rounded-md text-sm font-medium transition-colors"
+          class="text-white bg-customYellow-lighter hover:bg-customYellow-lighter px-3 py-2 rounded-md text-sm font-medium transition-colors"
         >
           Creador
         </a>
@@ -77,7 +77,7 @@
       </a>
       <a
         href="/creador/"
-        class="block text-white hover:bg-customYellow-lighter px-3 py-2 rounded-md text-2xl font-medium mb-4 transition-colors"
+        class="block text-white bg-customYellow-lighter hover:bg-customYellow-lighter px-3 py-2 rounded-md text-2xl font-medium mb-4 transition-colors"
       >
         Creador
       </a>
