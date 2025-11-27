@@ -39,6 +39,7 @@
 <script>
 import { inject } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import logger from '../utils/logger.js';
 
 export default {
   setup() {
@@ -62,7 +63,7 @@ export default {
         alert('Contraseña restablecida correctamente.');
         this.router.push('/login');
       } catch (error) {
-        console.error(error);
+        logger.error(error);
         alert('Error al intentar restablecer la contraseña.');
       }
     }

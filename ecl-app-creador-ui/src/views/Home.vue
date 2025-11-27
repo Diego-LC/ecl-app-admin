@@ -40,6 +40,7 @@ import { inject } from 'vue';
 import 'leaflet/dist/leaflet.css';
 import EditPointModal from '../components/modals/EditPointModal.vue';
 import Navbar from '../components/navbar/Navbar.vue';
+import logger from '../utils/logger.js';
 
 export default {
     components: {
@@ -73,7 +74,7 @@ export default {
                     this.initMaps();
                 });
             } catch (error) {
-                console.error('Error al obtener los puntos de acopio:', error);
+                logger.error('Error al obtener los puntos de acopio:', error);
             }
         },
         initMaps() {
@@ -105,14 +106,14 @@ export default {
                     coordinates: updatedForm.latlng,
                     resources: updatedForm.resources
                 });
-                console.log('Mapa actualizado correctamente:', response);
+                logger.info('Mapa actualizado correctamente:', response);
                 this.maps[this.editingIndex].name = updatedForm.name;
                 this.maps[this.editingIndex].description = updatedForm.description;
                 this.maps[this.editingIndex].coordinates = updatedForm.latlng;
                 this.maps[this.editingIndex].resources = updatedForm.resources;
                 this.cancelEdit();
             } catch (error) {
-                console.error('Error al actualizar el punto de acopio:', error);
+                logger.error('Error al actualizar el punto de acopio:', error);
             }
         },
         cancelEdit() {
@@ -134,10 +135,10 @@ export default {
             const mapId = this.maps[index]._id;
             try {
                 await this.apiService.delete(`/api/maps/${mapId}`);
-                console.log('Mapa eliminado correctamente');
+                logger.info('Mapa eliminado correctamente');
                 this.maps.splice(index, 1);
             } catch (error) {
-                console.error('Error al eliminar el punto de acopio:', error);
+                logger.error('Error al eliminar el punto de acopio:', error);
             }
         },
         updateLatLng(newLatLng) {
