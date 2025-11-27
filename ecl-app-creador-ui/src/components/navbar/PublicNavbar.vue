@@ -1,5 +1,5 @@
 <template>
-  <nav class="bg-customPurple-darkest p-4">
+  <nav class="bg-customYellow-darkest p-4">
     <div class="container mx-auto flex justify-between items-center">
       <div class="text-white text-2xl font-bold">Emergencias Chile</div>
 
@@ -28,19 +28,19 @@
       <div class="hidden lg:flex lg:items-center lg:space-x-4">
         <a
           href="/admin/"
-          class="text-white hover:bg-customPurple-lighter px-3 py-2 rounded-md text-sm font-medium transition-colors"
+          class="text-white hover:bg-customYellow-lighter px-3 py-2 rounded-md text-sm font-medium transition-colors"
         >
           Admin
         </a>
         <a
           href="/creador/"
-          class="text-white hover:bg-customPurple-lighter px-3 py-2 rounded-md text-sm font-medium transition-colors"
+          class="text-white hover:bg-customYellow-lighter px-3 py-2 rounded-md text-sm font-medium transition-colors"
         >
           Creador
         </a>
         <a
           href="/"
-          class="text-white hover:bg-customPurple-lighter px-3 py-2 rounded-md text-sm font-medium transition-colors"
+          class="text-white hover:bg-customYellow-lighter px-3 py-2 rounded-md text-sm font-medium transition-colors"
         >
           Voluntario
         </a>
@@ -50,7 +50,7 @@
     <!-- Mobile Menu Overlay -->
     <div
       :class="{ hidden: !isMenuOpen, block: isMenuOpen }"
-      class="fixed inset-0 bg-customPurple-darkest bg-opacity-95 flex flex-col items-center justify-center z-50 lg:hidden"
+      class="fixed inset-0 bg-customYellow-darkest bg-opacity-95 flex flex-col items-center justify-center z-50 lg:hidden"
     >
       <button @click="toggleMenu" class="absolute top-4 right-4 text-white">
         <svg
@@ -71,19 +71,19 @@
 
       <a
         href="/admin/"
-        class="block text-white hover:bg-customPurple-lighter px-3 py-2 rounded-md text-2xl font-medium mb-4 transition-colors"
+        class="block text-white hover:bg-customYellow-lighter px-3 py-2 rounded-md text-2xl font-medium mb-4 transition-colors"
       >
         Admin
       </a>
       <a
         href="/creador/"
-        class="block text-white hover:bg-customPurple-lighter px-3 py-2 rounded-md text-2xl font-medium mb-4 transition-colors"
+        class="block text-white hover:bg-customYellow-lighter px-3 py-2 rounded-md text-2xl font-medium mb-4 transition-colors"
       >
         Creador
       </a>
       <a
         href="/"
-        class="block text-white hover:bg-customPurple-lighter px-3 py-2 rounded-md text-2xl font-medium transition-colors"
+        class="block text-white hover:bg-customYellow-lighter px-3 py-2 rounded-md text-2xl font-medium transition-colors"
       >
         Voluntario
       </a>
