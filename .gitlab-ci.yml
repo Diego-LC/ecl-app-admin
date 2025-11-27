@@ -1,0 +1,138 @@
+variables:
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: ""
+  FRONTEND_IMAGE: registry.gitlab.com/dci-project/tis-dci/proyectos/2025-2s/emergenciaschile/ecl-app-creador:$CI_COMMIT_REF_SLUG
+  VITE_BASE_PATH: "${VITE_BASE_PATH:-/creador/}"
+  VITE_API_BASE_URL: "${VITE_API_BASE_URL:-http://localhost:3000}"
+  VITE_API_BASE_URL_DEV: "${VITE_API_BASE_URL_DEV:-http://localhost:3000}"
+  VITE_API_BASE_URL_PROD: "${VITE_API_BASE_URL_PROD:-http://localhost:3000}"
+  CREADOR_PORT: "${CREADOR_PORT:-4202}"
+
+stages:
+  - test
+  - build
+  - deploy
+
+test:
+  stage: test
+  image: node:20
+  before_script:
+    - cd ecl-app-creador-ui
+    - npm ci
+  script:
+    - npm run coverage
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+build:
+  stage: build
+  image: docker:24.0.5
+  services:
+    - docker:24.0.5-dind
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - |
+      echo "VITE_BASE_PATH build arg: ${VITE_BASE_PATH:-/creador/}"
+      if [ "$CI_COMMIT_BRANCH" = "main" ]; then
+        API_BASE_URL_EFFECTIVE="${VITE_API_BASE_URL_PROD:-${VITE_API_BASE_URL:-http://localhost:3000}}"
+        echo "Rama main -> usando API de producción: $API_BASE_URL_EFFECTIVE"
+      else
+        API_BASE_URL_EFFECTIVE="${VITE_API_BASE_URL_DEV:-${VITE_API_BASE_URL:-http://localhost:3000}}"
+        echo "Rama $CI_COMMIT_BRANCH -> usando API de desarrollo: $API_BASE_URL_EFFECTIVE"
+      fi
+      echo "CREADOR_PORT (host publish): ${CREADOR_PORT:-4202}"
+      if [ ! -f "$CI_PROJECT_DIR/.env" ]; then
+        {
+          echo "VITE_API_BASE_URL=$API_BASE_URL_EFFECTIVE"
+          echo "VITE_BASE_PATH=$VITE_BASE_PATH"
+          echo "CREADOR_PORT=${CREADOR_PORT:-4202}"
+        } > "$CI_PROJECT_DIR/.env"
+      fi
+    - docker build --no-cache --build-arg VITE_API_BASE_URL="$API_BASE_URL_EFFECTIVE" --build-arg VITE_BASE_PATH="$VITE_BASE_PATH" -t "$FRONTEND_IMAGE" "$CI_PROJECT_DIR/ecl-app-creador-ui"
+    - docker push "$FRONTEND_IMAGE"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+deploy_dev:
+  stage: deploy
+  before_script:
+    - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client -y )'
+    - eval "$(ssh-agent -s)"
+    - |
+      if [ -n "$SSH_PRIVATE_KEY_B64" ]; then
+        printf "%s" "$SSH_PRIVATE_KEY_B64" | tr -d '\r\n ' | base64 -d > id_ci
+      elif [ -f "$SSH_PRIVATE_KEY" ]; then
+        tr -d '\r' < "$SSH_PRIVATE_KEY" > id_ci
+      else
+        echo "$SSH_PRIVATE_KEY" | tr -d '\r' > id_ci
+      fi
+      chmod 600 id_ci
+      ssh-add id_ci || true
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - |
+      if [ -z "$DEPLOY_USER" ] && [ -n "$SERVER_USER_DEV" ]; then export DEPLOY_USER="$SERVER_USER_DEV"; fi
+      if [ -z "$DEPLOY_SERVER" ] && [ -n "$SERVER_IP_DEV" ]; then export DEPLOY_SERVER="$SERVER_IP_DEV"; fi
+      if [ -z "$DEPLOY_USER" ] || [ -z "$DEPLOY_SERVER" ]; then
+        echo "DEPLOY_USER o DEPLOY_SERVER no definidos";
+        exit 1;
+      fi
+    - ssh-keyscan -H "$DEPLOY_SERVER" >> ~/.ssh/known_hosts || true
+    - chmod 644 ~/.ssh/known_hosts || true
+
+  script:
+    - ssh -i id_ci -o IdentitiesOnly=yes -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_SERVER" "mkdir -p ~/ecl-app-creador"
+    - |
+      cat <<EOF > "$CI_PROJECT_DIR/docker-compose.ci.yml"
+      services:
+        app:
+          image: $FRONTEND_IMAGE
+          ports:
+            - "${CREADOR_PORT:-4202}:4202"
+      EOF
+    - scp -i id_ci -o IdentitiesOnly=yes -o StrictHostKeyChecking=no "$CI_PROJECT_DIR/docker-compose.ci.yml" "$DEPLOY_USER@$DEPLOY_SERVER:~/ecl-app-creador/docker-compose.ci.yml"
+    - ssh -i id_ci -o IdentitiesOnly=yes -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_SERVER" "echo \"$CI_REGISTRY_PASSWORD\" | docker login -u \"$CI_REGISTRY_USER\" --password-stdin \"$CI_REGISTRY\""
+    - ssh -i id_ci -o IdentitiesOnly=yes -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_SERVER" "docker-compose -f ~/ecl-app-creador/docker-compose.ci.yml down -v"
+    - ssh -i id_ci -o IdentitiesOnly=yes -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_SERVER" "docker system prune -f"
+    - ssh -i id_ci -o IdentitiesOnly=yes -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_SERVER" "docker pull \"$FRONTEND_IMAGE\""
+    - ssh -i id_ci -o IdentitiesOnly=yes -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_SERVER" "docker-compose -f ~/ecl-app-creador/docker-compose.ci.yml up -d --no-build app"
+    - ssh -i id_ci -o IdentitiesOnly=yes -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_SERVER" "rm -f ~/ecl-app-creador/docker-compose.ci.yml"
+
+  after_script:
+    - rm -f id_ci "$CI_PROJECT_DIR/docker-compose.ci.yml"
+
+  environment:
+      name: development
+      url: http://$DEPLOY_SERVER
+
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+
+trigger_orchestrator_prod:
+  stage: deploy
+  image: curlimages/curl:8.11.1
+  needs:
+    - build
+  variables:
+    GIT_STRATEGY: none
+  script:
+    - |
+      if [ -z "$ECL_ARCH_PROJECT_ID" ] || [ -z "$ECL_ARCH_TRIGGER_TOKEN" ]; then
+        echo "ECL_ARCH_PROJECT_ID o ECL_ARCH_TRIGGER_TOKEN no definidos"
+        exit 1
+      fi
+    - >
+      curl --fail -X POST
+      -F token="$ECL_ARCH_TRIGGER_TOKEN"
+      -F ref="main"
+      -F variables[TARGET_ENV]=production
+      -F variables[TRIGGER_SOURCE]=ecl-app-creador
+      -F variables[CREADOR_IMAGE]="$FRONTEND_IMAGE"
+      "https://gitlab.com/api/v4/projects/$ECL_ARCH_PROJECT_ID/trigger/pipeline"
+  environment:
+      name: production
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
