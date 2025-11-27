@@ -4,6 +4,8 @@ variables:
   FRONTEND_IMAGE: registry.gitlab.com/dci-project/tis-dci/proyectos/2025-2s/emergenciaschile/ecl-app-creador:$CI_COMMIT_REF_SLUG
   VITE_BASE_PATH: "${VITE_BASE_PATH:-/creador/}"
   VITE_API_BASE_URL: "${VITE_API_BASE_URL:-http://localhost:3000}"
+  VITE_API_BASE_URL_DEV: "${VITE_API_BASE_URL_DEV:-http://localhost:3000}"
+  VITE_API_BASE_URL_PROD: "${VITE_API_BASE_URL_PROD:-http://localhost:3000}"
   CREADOR_PORT: "${CREADOR_PORT:-4202}"
 
 stages:
@@ -33,16 +35,22 @@ build:
   script:
     - |
       echo "VITE_BASE_PATH build arg: ${VITE_BASE_PATH:-/creador/}"
-      echo "VITE_API_BASE_URL build arg: ${VITE_API_BASE_URL:-http://localhost:3000}"
+      if [ "$CI_COMMIT_BRANCH" = "main" ]; then
+        API_BASE_URL_EFFECTIVE="${VITE_API_BASE_URL_PROD:-${VITE_API_BASE_URL:-http://localhost:3000}}"
+        echo "Rama main -> usando API de producción: $API_BASE_URL_EFFECTIVE"
+      else
+        API_BASE_URL_EFFECTIVE="${VITE_API_BASE_URL_DEV:-${VITE_API_BASE_URL:-http://localhost:3000}}"
+        echo "Rama $CI_COMMIT_BRANCH -> usando API de desarrollo: $API_BASE_URL_EFFECTIVE"
+      fi
       echo "CREADOR_PORT (host publish): ${CREADOR_PORT:-4202}"
       if [ ! -f "$CI_PROJECT_DIR/.env" ]; then
         {
-          echo "VITE_API_BASE_URL=$VITE_API_BASE_URL"
+          echo "VITE_API_BASE_URL=$API_BASE_URL_EFFECTIVE"
           echo "VITE_BASE_PATH=$VITE_BASE_PATH"
           echo "CREADOR_PORT=${CREADOR_PORT:-4202}"
         } > "$CI_PROJECT_DIR/.env"
       fi
-    - docker build --no-cache --build-arg VITE_API_BASE_URL="${VITE_API_BASE_URL:-http://localhost:3000}" --build-arg VITE_BASE_PATH="$VITE_BASE_PATH" -t "$FRONTEND_IMAGE" "$CI_PROJECT_DIR/ecl-app-creador-ui"
+    - docker build --no-cache --build-arg VITE_API_BASE_URL="$API_BASE_URL_EFFECTIVE" --build-arg VITE_BASE_PATH="$VITE_BASE_PATH" -t "$FRONTEND_IMAGE" "$CI_PROJECT_DIR/ecl-app-creador-ui"
     - docker push "$FRONTEND_IMAGE"
   rules:
     - if: '$CI_COMMIT_BRANCH == "develop"'
