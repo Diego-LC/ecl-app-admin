@@ -47,6 +47,7 @@
 <script>
 import { inject } from 'vue';
 import { CREATOR_ROLE } from '../constants/config.js';
+import logger from '../utils/logger.js';
 
 export default {
   setup() {
@@ -70,14 +71,14 @@ export default {
           role: CREATOR_ROLE // Aquí defines el rol según tu lógica de negocio
         });
 
-        console.log('Respuesta del servidor:', response);
+        logger.debug('Respuesta del servidor:', response);
         alert('Registro exitoso. Por favor, inicia sesión.');
 
         // Puedes redirigir al usuario a otra página usando Vue Router después del registro exitoso
         this.$router.push('/login');
 
       } catch (error) {
-        console.error('Error al registrar:', error);
+        logger.error('Error al registrar:', error);
         alert('Error al intentar registrarse.');
       }
     }

@@ -48,6 +48,7 @@
 
 <script>
 import { inject } from 'vue';
+import logger from '../utils/logger.js';
 
 export default {
   setup() {
@@ -75,7 +76,7 @@ export default {
           alert('Error: ' + (response.message || 'Respuesta inválida de la API'));
         }
       } catch (error) {
-        console.error(error);
+        logger.error(error);
         alert('Error de inicio de sesión');
       }
     }

@@ -67,6 +67,7 @@ import { inject } from 'vue';
 import 'leaflet/dist/leaflet.css';
 import Navbar from '../components/navbar/Navbar.vue';
 import { MapConfig } from '../config/MapConfig.js';
+import logger from '../utils/logger.js';
 
 export default {
     components: {
@@ -94,7 +95,7 @@ export default {
     },
     methods: {
         initMap() {
-            console.log('Inicializando el mapa...');
+            logger.debug('Inicializando el mapa...');
             this.map = this.mapService.initializeMap('map', this.form.latlng, MapConfig.DEFAULT_MAP_ZOOM);
             if (this.map) {
                 this.marker = this.mapService.addDraggableMarker(this.map, this.form.latlng, 'Arrastra para seleccionar la ubicación');
@@ -102,26 +103,26 @@ export default {
             }
         },
         updateLatLng() {
-            console.log('Actualizando coordenadas...');
+            logger.debug('Actualizando coordenadas...');
             this.form.latlng = [this.marker.getLatLng().lat, this.marker.getLatLng().lng];
-            console.log('Nuevas coordenadas:', this.form.latlng);
+            logger.debug('Nuevas coordenadas:', this.form.latlng);
         },
         handleImageChange(event) {
             const file = event.target.files[0];
-            console.log('Imagen seleccionada:', file);
+            logger.debug('Imagen seleccionada:', file);
             if (file) {
                 this.form.image = file;
                 const reader = new FileReader();
                 reader.onload = (e) => {
                     this.form.imagePreview = e.target.result;
-                    console.log('Vista previa de la imagen:', this.form.imagePreview);
+                    logger.debug('Vista previa de la imagen:', this.form.imagePreview);
                 };
                 reader.readAsDataURL(file);
             }
         },
         async handleSubmit() {
             try {
-                console.log('Enviando formulario...');
+                logger.debug('Enviando formulario...');
                 const formData = new FormData();
                 formData.append('name', this.form.name);
                 formData.append('description', this.form.description);
@@ -140,7 +141,7 @@ export default {
                 this.notification = { message: '¡Punto de acopio guardado exitosamente!', type: 'success' };
                 this.resetForm();
             } catch (error) {
-                console.error('Error al guardar el punto de acopio:', error);
+                logger.error('Error al guardar el punto de acopio:', error);
                 this.notification = { message: 'Error al guardar el punto de acopio.', type: 'error' };
             } finally {
                 setTimeout(() => {
@@ -149,7 +150,7 @@ export default {
             }
         },
         resetForm() {
-            console.log('Reseteando formulario...');
+            logger.debug('Reseteando formulario...');
             this.form.name = '';
             this.form.description = '';
             this.form.latlng = MapConfig.DEFAULT_COORDINATES;
@@ -161,7 +162,7 @@ export default {
         }
     },
     mounted() {
-        console.log('Componente montado...');
+        logger.debug('Componente montado...');
         this.initMap();
     }
 }
