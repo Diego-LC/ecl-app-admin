@@ -1,6 +1,17 @@
 import { mount } from '@vue/test-utils';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import Home from '../views/Home.vue';
+import logger from '../utils/logger.js';
+
+// Mock logger
+vi.mock('../utils/logger.js', () => ({
+  default: {
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn(),
+  },
+}));
 
 // Mocks de componentes hijos y servicios
 const mockApiService = {
@@ -118,19 +129,16 @@ describe('Home.vue', () => {
   });
 
   it('debe manejar un error al obtener los datos', async () => {
-    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     mockApiService.get.mockRejectedValue(new Error('Fallo de red'));
 
     const wrapper = mountComponent();
     await wrapper.vm.$nextTick();
 
     expect(wrapper.vm.maps.length).toBe(0);
-    expect(consoleSpy).toHaveBeenCalledWith('Error al obtener los puntos de acopio:', expect.any(Error));
-    consoleSpy.mockRestore();
+    expect(logger.error).toHaveBeenCalledWith('Error al obtener los puntos de acopio:', expect.any(Error));
   });
 
   it('debe manejar un error al actualizar un punto', async () => {
-    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     mockApiService.put.mockRejectedValue(new Error('Error de actualización'));
 
     const wrapper = mountComponent();
@@ -140,12 +148,10 @@ describe('Home.vue', () => {
     wrapper.vm.editMap(0);
     await wrapper.vm.updateMap({ ...wrapper.vm.editForm });
 
-    expect(consoleSpy).toHaveBeenCalledWith('Error al actualizar el punto de acopio:', expect.any(Error));
-    consoleSpy.mockRestore();
+    expect(logger.error).toHaveBeenCalledWith('Error al actualizar el punto de acopio:', expect.any(Error));
   });
 
   it('debe manejar un error al borrar un punto', async () => {
-    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     mockApiService.delete.mockRejectedValue(new Error('Error de borrado'));
 
     const wrapper = mountComponent();
@@ -154,8 +160,7 @@ describe('Home.vue', () => {
 
     await wrapper.vm.deleteMap(0);
 
-    expect(consoleSpy).toHaveBeenCalledWith('Error al eliminar el punto de acopio:', expect.any(Error));
-    consoleSpy.mockRestore();
+    expect(logger.error).toHaveBeenCalledWith('Error al eliminar el punto de acopio:', expect.any(Error));
   });
 
   it('no debe hacer nada en initMaps si el elemento del mapa no existe', async () => {
