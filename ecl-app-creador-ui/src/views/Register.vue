@@ -100,6 +100,7 @@ export default {
         
       } catch (error) {
         logger.error('Error al registrar:', error);
+
         
         if (error.response && error.response.data) {
           const data = error.response.data;
@@ -119,9 +120,15 @@ export default {
             } else {
               this.errorMessage = data.message;
             }
+          } else if (data.error) {
+            // Handle 'error' property (used by validation middleware)
+            this.errorMessage = data.error;
           } else {
             this.errorMessage = 'Ocurrió un error al registrarse. Inténtalo de nuevo.';
           }
+        } else if (error.message) {
+          // Fallback for network errors or when response is missing
+          this.errorMessage = error.message;
         } else {
           this.errorMessage = 'No se pudo conectar con el servidor. Por favor, intente más tarde.';
         }
