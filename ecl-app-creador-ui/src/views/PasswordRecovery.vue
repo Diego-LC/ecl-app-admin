@@ -1,34 +1,37 @@
 <template>
-  <div class="flex min-h-screen">
-    <!-- Left side with chromed background -->
-    <div class="hidden w-1/2 bg-gradient-to-r from-green-300 to-green-600 lg:flex items-center justify-center">
-      <div class="text-center">
-        <h1 class="text-white text-3xl md:text-4xl font-bold mb-4">Bienvenid@!</h1>
-        <p class="text-white text-base md:text-lg">Emergencias Chile.</p>
-      </div>
-    </div>
-
-    <!-- Right side with recovery form -->
-    <div class="flex items-center justify-center w-full lg:w-1/2 bg-gray-200 p-8">
-      <div class="w-full max-w-md space-y-8">
-        <div>
-          <h2 class="text-2xl font-extrabold text-center text-gray-900">Recuperar Contraseña</h2>
-          <p class="mt-2 text-sm text-center text-gray-600">Ingrese su correo electrónico para recuperar su contraseña.</p>
+  <div class="min-h-screen flex flex-col">
+    <PublicNavbar />
+    <div class="flex flex-1">
+      <!-- Left side with chromed background -->
+      <div class="hidden w-1/2 bg-gradient-to-r from-green-300 to-green-600 lg:flex items-center justify-center">
+        <div class="text-center">
+          <h1 class="text-white text-3xl md:text-4xl font-bold mb-4">Bienvenid@!</h1>
+          <p class="text-white text-base md:text-lg">Emergencias Chile.</p>
         </div>
-        <form @submit.prevent="recoverPassword" class="space-y-6">
+      </div>
+
+      <!-- Right side with recovery form -->
+      <div class="flex items-center justify-center w-full lg:w-1/2 bg-gray-200 p-8">
+        <div class="w-full max-w-md space-y-8">
           <div>
-            <label for="email" class="block text-sm font-medium text-gray-700">Correo Electrónico</label>
-            <input v-model="email" id="email" name="email" type="email" autocomplete="email" required
-              class="block w-full px-3 py-2 mt-1 text-gray-900 placeholder-gray-500 border rounded-md shadow-sm focus:ring-green-500 focus:border-green-500 sm:text-sm" />
+            <h2 class="text-2xl font-extrabold text-center text-gray-900">Recuperar Contraseña</h2>
+            <p class="mt-2 text-sm text-center text-gray-600">Ingrese su correo electrónico para recuperar su contraseña.</p>
           </div>
-          <div>
-            <button type="submit" class="btn-primary w-full bg-green-500 hover:bg-green-600 text-white">
-              Recuperar Contraseña
-            </button>
+          <form @submit.prevent="recoverPassword" class="space-y-6">
+            <div>
+              <label for="email" class="block text-sm font-medium text-gray-700">Correo Electrónico</label>
+              <input v-model="email" id="email" name="email" type="email" autocomplete="email" required
+                class="block w-full px-3 py-2 mt-1 text-gray-900 placeholder-gray-500 border rounded-md shadow-sm focus:ring-green-500 focus:border-green-500 sm:text-sm" />
+            </div>
+            <div>
+              <button type="submit" class="btn-primary w-full bg-green-500 hover:bg-green-600 text-white">
+                Recuperar Contraseña
+              </button>
+            </div>
+          </form>
+          <div class="text-sm text-center">
+            <router-link to="/login" class="font-medium text-green-600 hover:text-green-500">Volver al inicio de sesión</router-link>
           </div>
-        </form>
-        <div class="text-sm text-center">
-          <router-link to="/login" class="font-medium text-green-600 hover:text-green-500">Volver al inicio de sesión</router-link>
         </div>
       </div>
     </div>
@@ -39,8 +42,13 @@
 import { inject } from 'vue';
 import { VALID_FRONTEND_PORTS } from '../constants/config.js';
 import logger from '../utils/logger.js';
+import PublicNavbar from '../components/navbar/PublicNavbar.vue';
+import { showNotification } from '../utils/notification.js';
 
 export default {
+  components: {
+    PublicNavbar
+  },
   setup() {
     const apiService = inject('apiService');
     return { apiService };
@@ -71,11 +79,11 @@ export default {
           }
         });
 
-        alert('Se ha enviado un correo electrónico para restablecer su contraseña.');
+        showNotification('Se ha enviado un correo electrónico para restablecer su contraseña.', 'success');
         
       } catch (error) {
         logger.error(error);
-        alert('Error al intentar recuperar la contraseña.');
+        showNotification('Error al intentar recuperar la contraseña.', 'error');
       }
     }
   }
