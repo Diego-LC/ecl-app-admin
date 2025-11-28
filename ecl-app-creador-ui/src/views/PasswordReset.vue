@@ -40,8 +40,13 @@
 import { inject } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import logger from '../utils/logger.js';
+import PublicNavbar from '../components/navbar/PublicNavbar.vue';
+import { showNotification } from '../utils/notification.js';
 
 export default {
+  components: {
+    PublicNavbar
+  },
   setup() {
     const apiService = inject('apiService');
     const route = useRoute();
@@ -60,11 +65,11 @@ export default {
         await this.apiService.post(`/api/auth/reset/${token}`, {
           password: this.password
         });
-        alert('Contraseña restablecida correctamente.');
+        showNotification('Contraseña restablecida correctamente.', 'success');
         this.router.push('/login');
       } catch (error) {
         logger.error(error);
-        alert('Error al intentar restablecer la contraseña.');
+        showNotification('Error al intentar restablecer la contraseña.', 'error');
       }
     }
   }
