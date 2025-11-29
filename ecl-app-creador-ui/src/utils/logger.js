@@ -15,7 +15,6 @@ import log from 'loglevel';
 
 // Determinar si estamos en producción (variable built-in de Vite)
 const isProduction = import.meta.env.PROD;
-const isDevelopment = import.meta.env.DEV;
 
 // Configurar nivel de logging
 // Prioridad: variable de entorno > default según ambiente
@@ -128,13 +127,12 @@ log.methodFactory = function (methodName, logLevel, loggerName) {
 log.setLevel(log.getLevel());
 
 // Log inicial de configuración (solo en desarrollo)
-if (isDevelopment) {
-  log.debug('Logger initialized', {
-    environment: import.meta.env.MODE,
-    logLevel: logLevel,
-    isProduction: isProduction,
-    redactSensitive: shouldRedactSensitiveData
-  });
-}
+
+log.debug('Logger initialized', {
+  environment: import.meta.env.MODE,
+  logLevel: logLevel,
+  isProduction: isProduction,
+  redactSensitive: shouldRedactSensitiveData
+});
 
 export default log;
