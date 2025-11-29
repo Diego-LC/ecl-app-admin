@@ -39,8 +39,9 @@
 </template>
 
 <script>
+import axios from "axios";
 import { inject } from 'vue';
-import { VALID_FRONTEND_PORTS } from '../constants/config.js';
+import { VALID_FRONTEND_PORTS, API_BASE_URL } from '../constants/config.js';
 import logger from '../utils/logger.js';
 import PublicNavbar from '../components/navbar/PublicNavbar.vue';
 import { showNotification } from '../utils/notification.js';
@@ -61,23 +62,24 @@ export default {
   methods: {
     async recoverPassword() {
       try {
-        // Obtener el puerto actual del frontend
-        const frontendPort = window.location.port;
-
-        // Validar el puerto
-        const validPorts = VALID_FRONTEND_PORTS;
-        if (!validPorts.includes(frontendPort)) {
-          throw new Error('Invalid frontend port');
+        // Obtener y validar el puerto actual del frontend
+        const frontendPortStr = this.getFrontendPort();
+        if (!VALID_FRONTEND_PORTS.includes(frontendPortStr)) {
+          throw new Error("Invalid frontend port");
         }
 
         // Enviar la solicitud con la cabecera personalizada
-        await this.apiService.post('/api/auth/forgot-password', {
-          email: this.email
-        }, {
-          headers: {
-            'X-Frontend-Port': frontendPort
+        const response = await axios.post(
+          `${API_BASE_URL}/api/auth/forgot-password`,
+          {
+            email: this.email,
+          },
+          {
+            headers: {
+              "X-Frontend-Port": frontendPortStr,
+            },
           }
-        });
+        );
 
         showNotification('Se ha enviado un correo electrónico para restablecer su contraseña.', 'success');
         
@@ -85,6 +87,15 @@ export default {
         logger.error(error);
         showNotification('Error al intentar recuperar la contraseña.', 'error');
       }
+    },
+    getFrontendPort() {
+      const port = window.location.port;
+      if (port && port !== "0") {
+        return port;
+      }
+      // Si no hay puerto explícito (80/443), devolver el estándar según el protocolo (nginx)
+      const isHttps = window.location.protocol === "https:";
+      return isHttps ? "443" : "80";
     }
   }
 };

@@ -1,5 +1,5 @@
 const DEFAULT_API_BASE_URL = 'http://localhost:3000';
-const DEFAULT_FRONTEND_PORTS = ['4200', '4201', '4202', 80, 443];
+const DEFAULT_FRONTEND_PORTS = ['4200', '4201', '4202', '80', '443'];
 
 const resolveEnvValue = (key, fallback) => {
   if (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env[key] !== undefined) {
