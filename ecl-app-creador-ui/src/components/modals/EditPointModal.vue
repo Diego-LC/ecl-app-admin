@@ -18,6 +18,10 @@
                             </path>
                         </svg>
                     </button>
+                    <div v-if="error" class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-4" role="alert">
+                        <p class="font-bold">Error</p>
+                        <p>{{ error }}</p>
+                    </div>
                     <h3 class="text-lg font-medium text-gray-900 mb-4">Editar Punto de Acopio</h3>
                     <!-- Mostrar formulario de edición -->
                     <div class="mb-4">
@@ -80,6 +84,22 @@ export default {
         editForm: {
             type: Object,
             required: true
+        },
+        error: {
+            type: String,
+            default: ''
+        }
+    },
+    watch: {
+        error(newVal) {
+            if (newVal) {
+                // Scroll to top of modal content
+                const modalContent = this.$el.querySelector('.bg-white.px-4');
+                if (modalContent) {
+                    modalContent.scrollTop = 0;
+                    modalContent.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
         }
     },
     methods: {

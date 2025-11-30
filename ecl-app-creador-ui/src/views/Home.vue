@@ -29,7 +29,7 @@
             </div>
 
             <!-- Modal para editar puntos de acopio -->
-            <EditPointModal v-if="editingIndex !== -1" :editForm="editForm" @updateMap="updateMap" @cancelEdit="cancelEdit"
+            <EditPointModal v-if="editingIndex !== -1" :editForm="editForm" :error="modalError" @updateMap="updateMap" @cancelEdit="cancelEdit"
                 @updateLatLng="updateLatLng" />
         </div>
     </div>
@@ -63,7 +63,8 @@ export default {
                 latlng: [],
                 resources: []
             },
-            mapInstances: [] // Array para almacenar las instancias de mapa
+            mapInstances: [], // Array para almacenar las instancias de mapa
+            modalError: '' // Estado para el error del modal
         };
     },
     methods: {
@@ -91,6 +92,7 @@ export default {
         },
         editMap(index) {
             this.editingIndex = index;
+            this.modalError = ''; // Limpiar error al abrir
             const map = this.maps[index];
             this.editForm._id = map._id;
             this.editForm.name = map.name;
@@ -99,6 +101,7 @@ export default {
             this.editForm.resources = map.resources;
         },
         async updateMap(updatedForm) {
+            this.modalError = ''; // Limpiar error previo
             try {
                 const response = await this.apiService.put(`/api/maps/${updatedForm._id}`, {
                     name: updatedForm.name,
@@ -114,10 +117,34 @@ export default {
                 this.cancelEdit();
             } catch (error) {
                 logger.error('Error al actualizar el punto de acopio:', error);
+                
+                let errorMessage = 'Error al actualizar el punto de acopio.';
+                
+                if (error.response && error.response.data) {
+                    const data = error.response.data;
+                    
+                    if (data.details && Array.isArray(data.details)) {
+                        const descriptionError = data.details.find(d => d.field === 'description');
+                        if (descriptionError) {
+                            errorMessage = 'La descripción contiene caracteres no permitidos (ej. saltos de línea) o excede el largo máximo.';
+                        } else {
+                            errorMessage = data.details.map(d => d.message).join('. ');
+                        }
+                    } else if (data.message) {
+                        errorMessage = data.message;
+                    } else if (data.error) {
+                        errorMessage = data.error;
+                    }
+                } else if (error.message) {
+                    errorMessage = error.message;
+                }
+                
+                this.modalError = errorMessage;
             }
         },
         cancelEdit() {
             this.editingIndex = -1;
+            this.modalError = '';
             this.editForm._id = '';
             this.editForm.name = '';
             this.editForm.description = '';
