@@ -1,10 +1,15 @@
 # Etapa de compilación
 FROM node:18-alpine as build-stage
 
+# Definir variables de entorno para la compilación
 ARG VITE_API_BASE_URL=http://api:3000
 ARG VITE_BASE_PATH=/creador/
+ARG VITE_LOG_LEVEL=warn
+ARG VITE_LOG_REDACT_SENSITIVE=true
 ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
 ENV VITE_BASE_PATH=${VITE_BASE_PATH}
+ENV VITE_LOG_LEVEL=${VITE_LOG_LEVEL}
+ENV VITE_LOG_REDACT_SENSITIVE=${VITE_LOG_REDACT_SENSITIVE}
 
 # Establece el directorio de trabajo en /app
 WORKDIR /app
@@ -24,10 +29,15 @@ RUN npm run build -- --base=$VITE_BASE_PATH
 # Etapa de producción
 FROM nginx:stable-alpine as production-stage
 
+# Definir variables de entorno para la producción
 ARG VITE_API_BASE_URL=http://api:3000
 ARG VITE_BASE_PATH=/creador/
+ARG VITE_LOG_LEVEL=warn
+ARG VITE_LOG_REDACT_SENSITIVE=true
 ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
 ENV VITE_BASE_PATH=${VITE_BASE_PATH}
+ENV VITE_LOG_LEVEL=${VITE_LOG_LEVEL}
+ENV VITE_LOG_REDACT_SENSITIVE=${VITE_LOG_REDACT_SENSITIVE}
 
 # Reemplaza el archivo default.conf por tu configuración personalizada
 RUN rm /etc/nginx/conf.d/default.conf    

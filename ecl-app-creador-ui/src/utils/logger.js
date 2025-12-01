@@ -15,7 +15,6 @@ import log from 'loglevel';
 
 // Determinar si estamos en producción (variable built-in de Vite)
 const isProduction = import.meta.env.PROD;
-const isDevelopment = import.meta.env.DEV;
 
 // Configurar nivel de logging
 // Prioridad: variable de entorno > default según ambiente
@@ -78,6 +77,23 @@ function redactSensitiveData(data) {
 }
 
 /**
+ * Serializa errores para no perder mensaje/stack
+ * @param {any} value
+ * @returns {any}
+ */
+function serializeError(value) {
+  if (value instanceof Error) {
+    return {
+      name: value.name,
+      message: value.message,
+      stack: value.stack,
+      cause: value.cause ?? undefined
+    };
+  }
+  return value;
+}
+
+/**
  * Formatea timestamp en formato ISO
  * @returns {string} Timestamp ISO
  */
@@ -100,7 +116,7 @@ log.methodFactory = function (methodName, logLevel, loggerName) {
     const logPrefix = `[${timestamp}] ${appPrefix} [${levelLabel}]`;
     
     // Sanitizar argumentos si es necesario
-    const processedArgs = args.map(arg => redactSensitiveData(arg));
+    const processedArgs = args.map(arg => redactSensitiveData(serializeError(arg)));
     
     // Llamar al método original con el prefijo y argumentos procesados
     rawMethod(logPrefix, ...processedArgs);
@@ -111,13 +127,12 @@ log.methodFactory = function (methodName, logLevel, loggerName) {
 log.setLevel(log.getLevel());
 
 // Log inicial de configuración (solo en desarrollo)
-if (isDevelopment) {
-  log.debug('Logger initialized', {
-    environment: import.meta.env.MODE,
-    logLevel: logLevel,
-    isProduction: isProduction,
-    redactSensitive: shouldRedactSensitiveData
-  });
-}
+
+log.debug('Logger initialized', {
+  environment: import.meta.env.MODE,
+  logLevel: logLevel,
+  isProduction: isProduction,
+  redactSensitive: shouldRedactSensitiveData
+});
 
 export default log;

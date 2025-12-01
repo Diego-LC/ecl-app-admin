@@ -26,13 +26,17 @@
             <div>
               <label for="email" class="block text-sm font-medium text-gray-700">Correo Electrónico</label>
               <input v-model="email" id="email" name="email" type="email" autocomplete="email" required
-                class="block w-full px-3 py-2 mt-1 text-gray-900 placeholder-gray-500 border rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" />
+                class="block w-full px-3 py-2 mt-1 text-gray-900 placeholder-gray-500 border rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                :class="{ 'border-red-500': fieldErrors.email }" />
+              <p v-if="fieldErrors.email" class="mt-1 text-sm text-red-600">{{ fieldErrors.email }}</p>
             </div>
             <div>
               <label for="password" class="block text-sm font-medium text-gray-700">Contraseña</label>
               <input v-model="password" id="password" name="password" type="password" autocomplete="current-password"
                 required
-                class="block w-full px-3 py-2 mt-1 text-gray-900 placeholder-gray-500 border rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" />
+                class="block w-full px-3 py-2 mt-1 text-gray-900 placeholder-gray-500 border rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                :class="{ 'border-red-500': fieldErrors.password }" />
+              <p v-if="fieldErrors.password" class="mt-1 text-sm text-red-600">{{ fieldErrors.password }}</p>
             </div>
             <div>
               <button type="submit" class="btn-primary w-full">
@@ -73,12 +77,15 @@ export default {
     return {
       email: '',
       password: '',
-      errorMessage: ''
+      errorMessage: '',
+      fieldErrors: {}
     };
   },
   methods: {
     async login() {
-      this.errorMessage = ''; // Clear previous errors
+      this.errorMessage = '';
+      this.fieldErrors = {};
+      logger.debug("Login submit", { email: this.email, route: this.$route.path });
       try {
         const response = await this.apiService.post('/api/auth/login', {
           email: this.email,
@@ -86,23 +93,34 @@ export default {
         });
         if (response.data && response.data.token) {
           this.authService.saveUser(response.data);
+          showNotification('Inicio de sesión exitoso.', 'success');
           this.$router.push('/home');
         } else {
            this.errorMessage = 'Respuesta inválida del servidor.';
         }
       } catch (error) {
-        logger.error(error);
-        if (error.response) {
-            const message = error.response.data?.message || '';
-            if (message === 'Invalid credentials') {
-                this.errorMessage = 'Correo electrónico o contraseña incorrectos.';
-            } else if (message === 'User not found') {
-                this.errorMessage = 'El usuario no existe.';
-            } else {
-                this.errorMessage = 'Ocurrió un error al iniciar sesión. Inténtalo de nuevo.';
+        logger.error("Error de login:", error);
+
+        const status = error.response?.status;
+        const data = error.response?.data || {};
+        const details = Array.isArray(data.details) ? data.details : [];
+        const backendMessage = data.message || data.error || error.message;
+
+        if (status === 401 || backendMessage === 'Invalid credentials') {
+          this.errorMessage = 'Correo electrónico o contraseña incorrectos.';
+        } else if (status === 404 || backendMessage === 'User not found') {
+          this.errorMessage = 'El usuario no existe.';
+        } else if (details.length) {
+          this.errorMessage = 'Por favor, corrige los errores en el formulario.';
+          details.forEach(detail => {
+            if (detail.field && detail.message) {
+              this.fieldErrors[detail.field] = detail.message;
             }
+          });
+        } else if (backendMessage) {
+          this.errorMessage = backendMessage;
         } else {
-          this.errorMessage = 'No se pudo conectar con el servidor. Por favor, intente más tarde.';
+          this.errorMessage = 'Ocurrió un error al iniciar sesión. Inténtalo de nuevo.';
         }
       }
     }
