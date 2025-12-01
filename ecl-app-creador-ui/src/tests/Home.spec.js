@@ -94,19 +94,51 @@ describe('Home.vue', () => {
     expect(wrapper.vm.editForm.name).toBe('Punto 1');
   });
 
-  it('debe llamar a la API de borrado al hacer clic en Borrar', async () => {
+  it('debe abrir el modal de confirmación al hacer clic en Borrar', async () => {
     const wrapper = mountComponent();
     await wrapper.vm.$nextTick();
     await wrapper.vm.$nextTick();
 
-    mockApiService.delete.mockResolvedValue({}); // Simular borrado exitoso
-
     const deleteButton = wrapper.find('button.btn-custom');
     await deleteButton.trigger('click');
 
+    expect(wrapper.vm.deleteConfirmOpen).toBe(true);
+    expect(wrapper.vm.pointToDelete).toEqual(expect.objectContaining({ _id: '1', name: 'Punto 1' }));
+  });
+
+  it('debe llamar a la API de borrado al confirmar la eliminación', async () => {
+    const wrapper = mountComponent();
+    await wrapper.vm.$nextTick();
+    await wrapper.vm.$nextTick();
+
+    // Setup for deletion
+    wrapper.vm.pointToDelete = { _id: '1', name: 'Punto 1', index: 0 };
+    wrapper.vm.deleteConfirmOpen = true;
+
+    mockApiService.delete.mockResolvedValue({}); // Simular borrado exitoso
+
+    await wrapper.vm.confirmDelete();
+
     expect(mockApiService.delete).toHaveBeenCalledWith('/api/maps/1');
     expect(wrapper.vm.maps.length).toBe(1);
-    expect(wrapper.text()).not.toContain('Punto 1');
+    expect(wrapper.vm.deleteConfirmOpen).toBe(false);
+    expect(wrapper.vm.pointToDelete).toBe(null);
+  });
+
+  it('debe cerrar el modal al cancelar la eliminación', async () => {
+    const wrapper = mountComponent();
+    await wrapper.vm.$nextTick();
+    await wrapper.vm.$nextTick();
+
+    // Setup
+    wrapper.vm.pointToDelete = { _id: '1', name: 'Punto 1', index: 0 };
+    wrapper.vm.deleteConfirmOpen = true;
+
+    wrapper.vm.cancelDelete();
+
+    expect(wrapper.vm.deleteConfirmOpen).toBe(false);
+    expect(wrapper.vm.pointToDelete).toBe(null);
+    expect(mockApiService.delete).not.toHaveBeenCalled();
   });
 
   it('debe llamar a la API de actualización cuando el modal emite el evento updateMap', async () => {
@@ -158,9 +190,15 @@ describe('Home.vue', () => {
     await wrapper.vm.$nextTick();
     await wrapper.vm.$nextTick();
 
-    await wrapper.vm.deleteMap(0);
+    // Setup
+    wrapper.vm.pointToDelete = { _id: '1', name: 'Punto 1', index: 0 };
+    wrapper.vm.deleteConfirmOpen = true;
+
+    await wrapper.vm.confirmDelete();
 
     expect(logger.error).toHaveBeenCalledWith('Error al eliminar el punto de acopio:', expect.any(Error));
+    expect(wrapper.vm.deleteConfirmOpen).toBe(false);
+    expect(wrapper.vm.pointToDelete).toBe(null);
   });
 
   it('no debe hacer nada en initMaps si el elemento del mapa no existe', async () => {
