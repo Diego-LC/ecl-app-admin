@@ -142,11 +142,42 @@ export default {
                 this.resetForm();
             } catch (error) {
                 logger.error('Error al guardar el punto de acopio:', error);
-                this.notification = { message: 'Error al guardar el punto de acopio.', type: 'error' };
+                
+                let errorMessage = 'Error al guardar el punto de acopio.';
+                
+                if (error.response && error.response.data) {
+                    const data = error.response.data;
+                    
+                    // Check for validation details
+                    if (data.details && Array.isArray(data.details)) {
+                        const descriptionError = data.details.find(d => d.field === 'description');
+                        if (descriptionError) {
+                            errorMessage = 'La descripción contiene caracteres no permitidos (ej. saltos de línea) o excede el largo máximo.';
+                        } else {
+                             // Join all error messages if not description specific
+                            errorMessage = data.details.map(d => d.message).join('. ');
+                        }
+                    } else if (data.message) {
+                        errorMessage = data.message;
+                    } else if (data.error) {
+                        errorMessage = data.error;
+                    }
+                } else if (error.message) {
+                    errorMessage = error.message;
+                }
+                
+                this.notification = { message: errorMessage, type: 'error' };
+                
+                // Scroll to top to ensure user sees the error
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                
             } finally {
-                setTimeout(() => {
-                    this.notification.message = '';
-                }, 3000);
+                // Only auto-clear success messages, let errors persist until user fixes them
+                if (this.notification.type === 'success') {
+                    setTimeout(() => {
+                        this.notification.message = '';
+                    }, 5000);
+                }
             }
         },
         resetForm() {

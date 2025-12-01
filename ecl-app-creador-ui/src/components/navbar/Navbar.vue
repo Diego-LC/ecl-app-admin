@@ -1,5 +1,5 @@
 <template>
-    <nav class="bg-blue-500 p-4">
+    <nav class="bg-customYellow-default p-4">
         <div class="container mx-auto flex justify-between items-center">
             <router-link to="/home" class="flex items-center transition-all duration-300 ease-in-out transform hover:scale-105">
                 <div class="text-white text-4xl font-semibold px-24">

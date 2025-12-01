@@ -1,5 +1,5 @@
 <template>
-  <nav class="bg-customYellow-darkest p-4">
+  <nav class="bg-customYellow-default p-4">
     <div class="container mx-auto flex justify-between items-center">
       <div class="text-white text-2xl font-bold">Emergencias Chile</div>
 
