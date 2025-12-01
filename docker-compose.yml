@@ -7,12 +7,14 @@ services:
       args:
         VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:3000}
         VITE_BASE_PATH: ${VITE_BASE_PATH:-/creador/}
-      environment:
-        APP_MODE: ${APP_MODE:-production-stage}
-      command: >
-        sh -c "if [ \"$APP_MODE\" = \"build-stage\" ];
-              then npm install && npm run dev -- --host --port 4202;
-              else nginx -g 'daemon off;';
-              fi"
+        VITE_LOG_LEVEL: ${VITE_LOG_LEVEL:-info}
+        VITE_LOG_REDACT_SENSITIVE: ${VITE_LOG_REDACT_SENSITIVE:-true}
+    environment:
+      APP_MODE: ${APP_MODE:-production-stage}
+    command: >
+      sh -c "if [ \"$APP_MODE\" = \"build-stage\" ];
+            then npm install && npm run dev -- --host --port 4202;
+            else nginx -g 'daemon off;';
+            fi"
     ports:
       - "${CREADOR_PORT:-4202}:4202"
