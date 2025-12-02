@@ -6,6 +6,12 @@ variables:
   VITE_API_BASE_URL: "${VITE_API_BASE_URL:-http://localhost:3000}"
   VITE_API_BASE_URL_DEV: "${VITE_API_BASE_URL_DEV:-http://localhost:3000}"
   VITE_API_BASE_URL_PROD: "${VITE_API_BASE_URL_PROD:-http://localhost:3000}"
+  VITE_LOG_LEVEL: "${VITE_LOG_LEVEL:-info}"
+  VITE_LOG_LEVEL_DEV: "${VITE_LOG_LEVEL_DEV:-debug}"
+  VITE_LOG_LEVEL_PROD: "${VITE_LOG_LEVEL_PROD:-warn}"
+  VITE_LOG_REDACT_SENSITIVE: "${VITE_LOG_REDACT_SENSITIVE:-true}"
+  VITE_LOG_REDACT_SENSITIVE_DEV: "${VITE_LOG_REDACT_SENSITIVE_DEV:-false}"
+  VITE_LOG_REDACT_SENSITIVE_PROD: "${VITE_LOG_REDACT_SENSITIVE_PROD:-true}"
   CREADOR_PORT: "${CREADOR_PORT:-4202}"
 
 stages:
@@ -38,9 +44,15 @@ build:
       if [ "$CI_COMMIT_BRANCH" = "main" ]; then
         API_BASE_URL_EFFECTIVE="${VITE_API_BASE_URL_PROD:-${VITE_API_BASE_URL:-http://localhost:3000}}"
         echo "Rama main -> usando API de producción: $API_BASE_URL_EFFECTIVE"
+        LOG_LEVEL_EFFECTIVE="${VITE_LOG_LEVEL_PROD:-${VITE_LOG_LEVEL:-warn}}"
+        LOG_REDACT_EFFECTIVE="${VITE_LOG_REDACT_SENSITIVE_PROD:-${VITE_LOG_REDACT_SENSITIVE:-true}}"
+        echo "Nivel de log en producción: $LOG_LEVEL_EFFECTIVE"
       else
         API_BASE_URL_EFFECTIVE="${VITE_API_BASE_URL_DEV:-${VITE_API_BASE_URL:-http://localhost:3000}}"
         echo "Rama $CI_COMMIT_BRANCH -> usando API de desarrollo: $API_BASE_URL_EFFECTIVE"
+        LOG_LEVEL_EFFECTIVE="${VITE_LOG_LEVEL_DEV:-${VITE_LOG_LEVEL:-debug}}"
+        LOG_REDACT_EFFECTIVE="${VITE_LOG_REDACT_SENSITIVE_DEV:-${VITE_LOG_REDACT_SENSITIVE:-false}}"
+        echo "Nivel de log en desarrollo: $LOG_LEVEL_EFFECTIVE"
       fi
       echo "CREADOR_PORT (host publish): ${CREADOR_PORT:-4202}"
       if [ ! -f "$CI_PROJECT_DIR/.env" ]; then
@@ -48,9 +60,11 @@ build:
           echo "VITE_API_BASE_URL=$API_BASE_URL_EFFECTIVE"
           echo "VITE_BASE_PATH=$VITE_BASE_PATH"
           echo "CREADOR_PORT=${CREADOR_PORT:-4202}"
+          echo "VITE_LOG_LEVEL=$LOG_LEVEL_EFFECTIVE"
+          echo "VITE_LOG_REDACT_SENSITIVE=$LOG_REDACT_EFFECTIVE"
         } > "$CI_PROJECT_DIR/.env"
       fi
-    - docker build --no-cache --build-arg VITE_API_BASE_URL="$API_BASE_URL_EFFECTIVE" --build-arg VITE_BASE_PATH="$VITE_BASE_PATH" -t "$FRONTEND_IMAGE" "$CI_PROJECT_DIR/ecl-app-creador-ui"
+    - docker build --no-cache --build-arg VITE_API_BASE_URL="$API_BASE_URL_EFFECTIVE" --build-arg VITE_BASE_PATH="$VITE_BASE_PATH" --build-arg VITE_LOG_LEVEL="$LOG_LEVEL_EFFECTIVE" --build-arg VITE_LOG_REDACT_SENSITIVE="$LOG_REDACT_EFFECTIVE" -t "$FRONTEND_IMAGE" "$CI_PROJECT_DIR/ecl-app-creador-ui"
     - docker push "$FRONTEND_IMAGE"
   rules:
     - if: '$CI_COMMIT_BRANCH == "develop"'
